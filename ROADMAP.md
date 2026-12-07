@@ -8,9 +8,9 @@ Progress is marked complete only when the implementation exists. External valida
 
 ---
 
-## Current milestone — Workspace-scoped account management
+## Current milestone — Hosted account-management activation and validation
 
-**Status: Schema, RLS, account reads, and CRUD controls implemented on PR #15 · CI and 54 database assertions passed on exact head `2b4fc91e`**
+**Status: Schema, RLS, account reads, and CRUD controls merged to `main` and deployed · CI and 54 database assertions passed · Hosted Supabase migration and validation pending**
 
 - [x] Review existing account/task domain types and sample-data dependencies.
 - [x] Define the workspace-scoped accounts table, timestamps, constraints, and indexes.
@@ -24,8 +24,10 @@ Progress is marked complete only when the implementation exists. External valida
 - [x] Add workspace-scoped account create/edit workflows for editors and owner/admin-only deletion.
 - [x] Verify returned account rows before updating dashboard state.
 - [ ] Add audit-friendly activity history for account changes.
-- [ ] Review and merge PR #15 only after all checks pass and explicit approval is given.
-- [ ] Do not apply migrations or modify hosted Supabase without separate explicit approval.
+- [x] Merge the reviewed account-management implementation to `main` (PR #15).
+- [x] Deploy the merged application code through GitHub Pages.
+- [ ] Obtain separate explicit approval before applying the account migration to hosted Supabase.
+- [ ] Validate account reads/writes and role boundaries with distinct hosted test identities.
 
 ## Completed milestone — Multi-workspace access controls
 
@@ -75,9 +77,9 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 3 — Operational data and insights
 
-**Status: Partially planned · Account management is in review; shared activity history remains**
+**Status: Account-management code merged and deployed · Hosted activation and shared activity history remain**
 
-- [x] Persist account records and account health in the shared database (implemented on PR #15; release pending).
+- [x] Implement workspace-scoped account persistence and account health (merged in PR #15 and deployed; hosted schema activation pending).
 - [ ] Move operational activity history into auditable shared records.
 - [ ] Add richer task filtering, sorting, and date-based views.
 - [ ] Define KPI formulas, data sources, targets, and calculation windows.
@@ -132,9 +134,9 @@ Build in small steps, verify each milestone, and introduce complexity only when 
 
 ---
 
-Review date: 2026-11-25
+Review date: 2026-12-07
 
 
-## Maintenance review — 2026-11-27
+## Maintenance review — 2026-12-07
 
-PR #15 account management remains unmerged. Its local migration/pgTAP and CI results do not authorize or imply a hosted Supabase migration. Keep the account work marked as feature-branch implementation until explicit review/merge approval and separate hosted-database authorization are obtained. The merged workspace foundation is deployed, but live multi-identity authorization and session-security validation remain open.
+PR #15 account management is merged and the application code is deployed. Its local migration/pgTAP and CI results do not authorize or imply a hosted Supabase migration. The account schema still requires separate hosted-database authorization and application. Live multi-identity authorization and session-security validation remain open.
