@@ -1,10 +1,10 @@
 # Changelog
 
-## Documentation maintenance — 2026-11-27
+## Documentation maintenance — 2026-12-07
 
-- Synchronized README and roadmap with the current release boundary: multi-workspace access and ownership hardening are merged/deployed; account schema and CRUD remain on unmerged PR #15.
-- Reiterated that CI and disposable local Supabase tests do not modify or validate the hosted database.
-- Hosted migration, PR merge, and deployment are not performed by this documentation-only pass. Hosted validation with separate test identities remains open.
+- Corrected the release boundary: PR #15 account schema and CRUD workflows are merged to `main`, and the application code is deployed.
+- Clarified that the account migration has not been applied to hosted Supabase; CI and disposable local Supabase tests do not modify or validate the hosted database.
+- Hosted migration still requires separate explicit authorization. Hosted validation with distinct test identities remains open.
 
 Notable OpsFlow changes. Completed implementation and pending validation are recorded separately.
 
@@ -27,7 +27,7 @@ Notable OpsFlow changes. Completed implementation and pending validation are rec
 - CI passed on exact PR head `2b4fc91e` (TypeScript/production build, reliability tests, and Oxlint).
 - Disposable local Supabase migration and pgTAP workflow passed on the same exact PR head `2b4fc91e`: 18 account assertions and 54 total database assertions including the existing workspace-ownership suite.
 - Dashboard account reads are implemented on the feature branch; the deployed site remains on the prior release until the migration is separately applied to hosted Supabase and the feature is released.
-- PR #15 remains open and unmerged. No hosted Supabase schema or data has been changed.
+- PR #15 is merged. No hosted Supabase schema or data has been changed; hosted migration and multi-identity validation remain pending.
 
 ---
 
