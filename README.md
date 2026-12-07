@@ -9,7 +9,7 @@ OpsFlow is a multi-workspace operations dashboard for turning day-to-day busines
 
 ## Current status
 
-**Deployed portfolio MVP · Account foundation and management workflows implemented on PR #15 · Hosted validation outstanding**
+**Deployed portfolio MVP · Account management merged to main and deployed · Hosted Supabase activation and validation outstanding**
 
 The React + TypeScript application is deployed to GitHub Pages. Supabase Auth provides email/password authentication, and workspace-scoped task and operational-exception reads and status updates use PostgreSQL row-level security (RLS). Signed-in users can switch between workspaces they belong to; the selector displays their role and reloads the selected workspace's tasks and exceptions.
 
@@ -34,23 +34,23 @@ The ownership-hardening and multi-workspace changes are merged to `main`. CI, di
 
 ## Data boundaries
 
-OpsFlow currently combines shared operational records with illustrative dashboard data. The account schema, policies, typed reads, and role-aware management controls are implemented on the open account-foundation PR. The live site remains unchanged until the migration is separately applied to hosted Supabase and the code is merged and deployed.
+OpsFlow currently combines shared operational records with illustrative dashboard data. The account schema, policies, typed reads, and role-aware management controls were merged to `main` in PR #15 and included in the subsequent GitHub Pages deployment. The corresponding migration has **not** been applied to hosted Supabase, so the hosted database may not yet contain the `accounts` table required by the deployed account workflows.
 
 | Area | Current source |
 | --- | --- |
 | Workspaces and memberships | Supabase |
 | Tasks and task status | Supabase workspace tables |
 | Operational exceptions and status | Supabase workspace tables |
-| Accounts schema and permissions | Supabase migration on feature branch; not yet deployed |
-| Account cards and account health in dashboard | Supabase account reads on feature branch; not yet deployed |
+| Accounts schema and permissions | Migration merged to `main`; not applied to hosted Supabase |
+| Account cards and account health in dashboard | Account reads deployed; hosted table activation/validation pending |
 | KPIs and performance snapshot | Illustrative sample data |
 | Recent activity | Illustrative sample data |
 
-The feature branch loads account cards, health indicators, task account names, and account counts from the workspace-scoped table. Editors can create and edit accounts; only owners/admins can delete. Mutations require a returned database row before local state changes. The deployed site still uses the previous release until the migration is applied to hosted Supabase and this branch is released. KPI summaries that depend on sample accounts or sample metrics are not live business reporting. Real-time subscriptions, shared account/activity persistence, and import of previous browser-local demo edits are not implemented.
+The merged application loads account cards, health indicators, task account names, and account counts from the workspace-scoped table. Editors can create and edit accounts; only owners/admins can delete. Mutations require a returned database row before local state changes. The application code is deployed, but the hosted Supabase migration remains unapplied and the account workflows are not considered live-validated until the schema is activated and tested. KPI summaries that depend on sample metrics are not live business reporting. Real-time subscriptions, shared account/activity persistence, and import of previous browser-local demo edits are not implemented.
 
-## Next milestone: account management workflows
+## Next milestone: hosted account-management activation and validation
 
-The database foundation is implemented on PR #15 (`feat/workspace-scoped-accounts`):
+The database foundation and account-management workflows were merged in PR #15 (`feat/workspace-scoped-accounts`) and deployed with the application:
 
 - Workspace-scoped `accounts` table with name, industry, owner, health, and timestamps.
 - RLS: members can read/create/update; owners and admins can delete; viewers are read-only; non-members are isolated.
@@ -58,7 +58,7 @@ The database foundation is implemented on PR #15 (`feat/workspace-scoped-account
 - Legacy demo references are preserved by adding the foreign keys as `NOT VALID`; new writes are still checked.
 - 18 pgTAP assertions cover roles, isolation, cross-workspace references, and delete behavior.
 
-The current PR adds typed account loading, workspace-scoped account creation and editing for editors, and owner/admin-only deletion. The UI handles account-load errors and empty workspaces, and confirms server-returned rows before changing local state. CI and all 54 disposable-local-Supabase assertions pass on exact head `2b4fc91e`. Next, add audit-friendly activity history and stronger account validation. Hosted Supabase has not been changed.
+The merged change adds typed account loading, workspace-scoped account creation and editing for editors, and owner/admin-only deletion. The UI handles account-load errors and empty workspaces, and confirms server-returned rows before changing local state. CI and all 54 disposable-local-Supabase assertions passed on the merged change. Next, obtain explicit authorization before applying the migration to hosted Supabase, then validate with separate hosted test identities. Hosted Supabase has not been changed.
 
 ## Validation still outstanding
 
@@ -111,6 +111,6 @@ Hosted Supabase changes require separate explicit authorization. CI database tes
 See [ROADMAP.md](./ROADMAP.md) for implemented scope and upcoming work, and [CHANGELOG.md](./CHANGELOG.md) for release history.
 
 
-## Documentation maintenance — 2026-11-27
+## Documentation maintenance — 2026-12-07
 
-Status boundary: workspace-scoped tasks and operational exceptions, multi-workspace switching, and ownership protections are merged to main and deployed. Workspace-scoped account schema, reads, and CRUD controls are documented as work on PR #15 only; they are not part of the deployed release until that change is approved, merged, and separately applied to hosted Supabase. Hosted Supabase has not been changed. Do not treat sample KPI/activity data as live reporting. Hosted multi-identity authorization checks remain outstanding.
+Status boundary: workspace-scoped tasks and operational exceptions, multi-workspace switching, ownership protections, and account-management application code are merged to `main` and deployed. PR #15 is merged; it is not pending review. The account migration has not been applied to hosted Supabase, and hosted multi-identity authorization checks remain outstanding. Do not treat sample KPI/activity data as live reporting. Hosted Supabase has not been changed.
