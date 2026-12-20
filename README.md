@@ -114,3 +114,8 @@ See [ROADMAP.md](./ROADMAP.md) for implemented scope and upcoming work, and [CHA
 ## Documentation maintenance — 2026-12-07
 
 Status boundary: workspace-scoped tasks and operational exceptions, multi-workspace switching, ownership protections, and account-management application code are merged to `main` and deployed. PR #15 is merged; it is not pending review. The account migration has not been applied to hosted Supabase, and hosted multi-identity authorization checks remain outstanding. Do not treat sample KPI/activity data as live reporting. Hosted Supabase has not been changed.
+
+
+## Maintenance review — 2026-12-20
+
+The latest recorded GitHub Pages deployment completed successfully on 2026-12-13. Workspace-scoped task/exception flows, workspace switching, ownership protections, and account-management application code are present. The account migration has not been applied to hosted Supabase; hosted multi-identity authorization and session-security validation remain outstanding. KPI snapshots and recent activity are still illustrative.
