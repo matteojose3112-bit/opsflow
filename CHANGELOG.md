@@ -115,3 +115,9 @@ Notable OpsFlow changes. Completed implementation and pending validation are rec
 OpsFlow is a practical learning project focused on business operations, structured data, KPI reporting, task visibility, and exception handling.
 
 **Learn → Build → Test → Understand → Improve → Repeat**
+
+## 2026-12-20 — Maintenance and release-boundary review
+
+- Reconfirmed the latest recorded GitHub Pages deployment completed successfully on 2026-12-13.
+- Reaffirmed that merged account-management code does not mean the hosted Supabase migration has been applied; hosted validation remains pending and requires separate explicit authorization.
+- No hosted database or production data was changed during this review.
