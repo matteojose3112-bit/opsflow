@@ -121,3 +121,12 @@ OpsFlow is a practical learning project focused on business operations, structur
 - Reconfirmed the latest recorded GitHub Pages deployment completed successfully on 2026-12-13.
 - Reaffirmed that merged account-management code does not mean the hosted Supabase migration has been applied; hosted validation remains pending and requires separate explicit authorization.
 - No hosted database or production data was changed during this review.
+
+
+## 2026-12-20 — Shared-storage documentation alignment
+
+- Updated `docs/shared-storage.md` to match the current multi-workspace, ownership-hardening, and account-management implementation.
+- Documented the migration sequence, role permissions, local-only database CI boundary, and hosted validation checklist.
+- Clarified that account schema activation on hosted Supabase still requires separate explicit authorization.
+- Documented the browser `localStorage` session-token trade-off and reiterated that KPI/activity panels remain illustrative.
+- Documentation-only maintenance; no application code, hosted database, or production data was changed.
