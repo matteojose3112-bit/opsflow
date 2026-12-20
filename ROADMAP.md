@@ -140,3 +140,11 @@ Review date: 2026-12-07
 ## Maintenance review — 2026-12-07
 
 PR #15 account management is merged and the application code is deployed. Its local migration/pgTAP and CI results do not authorize or imply a hosted Supabase migration. The account schema still requires separate hosted-database authorization and application. Live multi-identity authorization and session-security validation remain open.
+
+
+## Maintenance follow-up — 2026-12-20
+
+- [x] Confirm account-management application code is merged and deployed; retain the separate hosted-database boundary.
+- [ ] Obtain explicit authorization before applying the account migration to hosted Supabase.
+- [ ] Validate workspace isolation, role permissions, and account CRUD with distinct hosted test identities after authorized schema activation.
+- [ ] Keep KPI/activity sample data clearly labeled until backed by verified shared records.
