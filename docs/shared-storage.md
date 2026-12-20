@@ -1,57 +1,125 @@
-# Shared storage foundation
+# Shared storage and security
 
-## Status
+## Current implementation status
 
-The app uses Supabase Auth and workspace-scoped database reads/writes when deployed with the GitHub Actions repository variables. Task and exception status updates are shared; account, KPI, and activity panels remain sample data.
+OpsFlow is a static React + TypeScript application hosted on GitHub Pages. Supabase provides email/password authentication and workspace-scoped PostgreSQL data protected by row-level security (RLS).
 
-The application implements email/password sign-in, workspace membership loading, and role-aware task/exception status controls. The SQL migration defines the corresponding RLS policies. Live multi-user, cross-workspace, and role-enforcement checks remain outstanding; implementation in the repository is not proof that the configured hosted project is correctly provisioned.
+The following application and database changes are merged to `main`:
 
-## Workspace ownership hardening
+- Authenticated users can load the workspaces they belong to and switch between them.
+- Tasks and operational exceptions are read and updated within the selected workspace.
+- Workspace ownership and membership changes are protected by a dedicated owner-only ownership-transfer function.
+- Workspace-scoped accounts have typed reads, editor create/update controls, and owner/admin-only delete controls.
+- Mutations verify the returned database rows before updating the interface.
+- Disposable local Supabase migrations and pgTAP tests run in GitHub Actions.
 
-The additive migration `supabase/migrations/202611170001_secure_workspace_ownership.sql` limits generic workspace updates to the name column, prevents membership identity reassignment and owner-role manipulation, and protects the owner membership from generic deletion. Ownership transfer is handled by `public.transfer_workspace_ownership(workspace_id, new_owner_id)`, callable only by the current owner; the recipient must already be a member and the former owner becomes an admin. The pgTAP suite is intended for disposable local/test Supabase databases only. CI validation is pending; do not apply the migration to the hosted project until review and validation are complete.
+**Hosted Supabase activation and validation are still outstanding.** In particular, the account migration `supabase/migrations/202611250001_workspace_accounts.sql` has not been applied to the hosted project. The checked-in migrations and local CI tests do not prove that the hosted project has the same schema or policies. Do not describe the deployed account workflows as live-validated.
 
-## Why Supabase
+## Data boundaries
 
-OpsFlow is deployed as a static Vite site on GitHub Pages, so it has no private server process in which to safely store database credentials. Supabase provides PostgreSQL, authentication, and row-level security (RLS). The browser may use only the project's public/anonymous client key; RLS is responsible for protecting data. Never expose a service-role key.
+| Area | Current source and status |
+| --- | --- |
+| Authentication and workspace memberships | Supabase; hosted multi-identity validation pending |
+| Tasks and task status | Workspace-scoped Supabase tables; hosted authorization validation pending |
+| Operational exceptions and status | Workspace-scoped Supabase tables; hosted authorization validation pending |
+| Accounts | Application support merged; hosted accounts migration not yet applied |
+| KPI summaries and recent activity | Illustrative sample data, not live reporting |
+
+Do not enter real customer, confidential, or sensitive business information until hosted authorization, session security, and operational recovery have been reviewed and validated.
 
 ## Database model
 
-The migration at `supabase/migrations/202610180001_shared_workspace.sql` creates:
+The migrations in `supabase/migrations/` are additive and are intended to be applied in order:
 
-- `workspaces`: an operations workspace and its owner.
-- `workspace_members`: which authenticated users can access a workspace, with owner/admin/member/viewer roles.
-- `tasks`: task records, constrained to the statuses and priorities already used by OpsFlow.
-- `operational_exceptions`: exception records, constrained to existing severity and status values.
+1. `202610180001_shared_workspace.sql` — workspaces, memberships, tasks, operational exceptions, and baseline RLS policies.
+2. `202611170001_secure_workspace_ownership.sql` — restricts generic ownership and membership mutations and adds the owner-only `transfer_workspace_ownership(target_workspace_id, new_owner_id)` function.
+3. `202611250001_workspace_accounts.sql` — adds workspace-scoped accounts, role-aware RLS, and composite workspace/account foreign keys for tasks and exceptions.
 
-Tasks and exceptions are scoped by `workspace_id`. RLS policies limit authenticated users to workspaces where they are members. Owners/admins can manage membership and delete operational records; ordinary members can create and update tasks and exceptions; viewers have read-only access. The interface also disables task/exception status controls for viewers. These rules still need live verification using distinct test accounts and direct API requests.
+Workspace roles are `owner`, `admin`, `member`, and `viewer`. The database policies—not interface controls—are the security boundary. The interface also hides or disables operations that the current role cannot perform, but direct API requests must be tested independently.
 
-## Setup
+The account migration preserves existing task/exception account references by adding its composite foreign keys as `NOT VALID`. PostgreSQL still enforces those constraints for new and changed references. The account table permits workspace members to read, editors to create/update, and owners/admins to delete. Viewers remain read-only.
 
-1. Create a Supabase project.
-2. Open **SQL Editor** in that project and run the migration file in this repository.
-3. In **Authentication → Users**, create or sign up the first user.
-4. Copy that user's UUID from the Auth user record.
-5. In SQL Editor, create the initial workspace and owner membership by running the two commented statements at the bottom of the migration, replacing the placeholder UUIDs. Use the workspace UUID returned by the first statement in the second.
-6. Configure the app with the Supabase project URL and public anon/publishable key. For local development, copy `.env.example` to `.env.local`; do not commit populated environment files.
-7. Configure GitHub Actions repository variables for the same public URL and anon/publishable key before deploying the client integration. These values are public client configuration; RLS and authenticated sessions must protect the data.
-8. Confirm email/password auth settings and allowed redirect URLs include the GitHub Pages origin: `https://matteojose3112-bit.github.io` and the app path `https://matteojose3112-bit.github.io/opsflow/`.
+## Local development
 
-## Security and rollout rules
+Requirements: Node.js 22 or a compatible supported version, npm, Docker, and the Supabase CLI for database tests.
 
-- Never use a service-role key in frontend code, `VITE_*` variables, GitHub Pages, or public repository files.
-- Do not add public read/write RLS policies to make the dashboard work without authentication.
-- Do not automatically upload browser-local demo edits into a shared workspace. A later import flow should preview records and ask for confirmation to avoid overwriting shared data.
-- Treat a failed remote read/write as an error; do not silently fall back to local writes while presenting the data as shared.
-- The current app signs in with email/password, loads the first workspace membership returned for the authenticated user, reads tasks and exceptions from Supabase, and saves status changes remotely. It does not import the browser's old demo edits. The dashboard's account, KPI, and activity panels remain sample data because those tables are not in this initial schema.
-- Session tokens are stored in browser local storage. Treat this as a client-side security trade-off and do not use the app for sensitive production records until the deployment and threat model have been reviewed.
+```bash
+npm ci
+cp .env.example .env.local
+npm run dev
+```
+
+Set only the public Supabase project URL and publishable/anon key in `.env.local`:
+
+```dotenv
+VITE_SUPABASE_URL=
+VITE_SUPABASE_PUBLISHABLE_KEY=
+```
+
+Run application checks:
+
+```bash
+npm run build
+npm test
+npm run lint
+```
+
+Run database regression tests against a disposable local Supabase stack:
+
+```bash
+supabase start -x studio,mailpit,imgproxy,edge-runtime,logflare,vector,postgres-meta,supavisor
+supabase test db
+supabase stop --no-backup
+```
+
+The database workflow in GitHub Actions uses this disposable local environment. It does not connect to or modify the hosted Supabase project.
+
+## Hosted setup and rollout boundary
+
+The deployed frontend receives `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` from GitHub Actions repository variables. These are public browser configuration values, not privileged secrets.
+
+**Never put a Supabase `service_role` key in browser code, `VITE_*` variables, GitHub Pages, or this repository.** RLS must protect all workspace records.
+
+Hosted database changes require separate explicit authorization. Before applying migrations to the hosted project:
+
+1. Confirm the target Supabase project and current migration state.
+2. Review the complete pending migration sequence and take an appropriate backup.
+3. Obtain explicit authorization for the hosted schema change.
+4. Apply the migrations using the project's approved deployment process.
+5. Validate the result with separate test identities for owner, admin, member, viewer, and non-member roles.
+6. Verify direct API requests as well as the visible application behavior.
+
+No hosted migration is authorized by a successful CI run, a merge to `main`, or a successful GitHub Pages deployment.
+
+## Authentication and session storage
+
+The application stores access and refresh tokens in browser `localStorage`. This is a client-side trade-off: JavaScript executing in the page can access those tokens. Do not use this deployment for sensitive production records until the session-storage threat model, authentication recovery flows, and hosted configuration have been reviewed.
+
+The app refreshes an expiring session when making authenticated requests and clears local session state on sign-out. This does not replace a full review of token revocation, compromised-session response, password recovery, and email-confirmation settings.
 
 ## Validation checklist
 
-- [x] Add SQL migration for workspace and operational tables with RLS policies.
+### Implemented in the repository
+
+- [x] Workspace-scoped task and exception schema with RLS.
+- [x] Workspace ownership and membership hardening.
+- [x] Owner-only atomic ownership transfer.
+- [x] Workspace selector based on authenticated memberships.
+- [x] Workspace-scoped account schema and role-aware policies.
+- [x] Composite foreign keys preventing new cross-workspace account references.
+- [x] Typed account reads and role-aware account create/update/delete workflows.
+- [x] Mutation-response verification before local UI state changes.
+- [x] Disposable local Supabase migration and pgTAP tests in GitHub Actions.
+
+### Still requires hosted validation
+
+- [ ] Obtain explicit authorization before applying pending migrations to hosted Supabase.
 - [ ] Verify anonymous requests cannot read or modify workspace data.
-- [ ] Verify a workspace member can read and update that workspace's tasks/exceptions.
-- [ ] Verify a non-member cannot access another workspace's records.
-- [ ] Verify viewer role is read-only in the app and through direct API requests.
-- [x] Connect authenticated app reads/writes for task and exception status.
-- [ ] Verify shared updates in two browser sessions.
-- [ ] Confirm the configured hosted Supabase project has the expected migration and policies.
+- [ ] Verify owner, admin, member, viewer, and non-member access using distinct hosted test identities.
+- [ ] Verify direct API attempts to change `owner_id`, self-promote, promote another member, or remove/change the owner membership are denied.
+- [ ] Verify account create/update/delete permissions and cross-workspace account-reference isolation.
+- [ ] Verify shared updates across separate browser sessions.
+- [ ] Review session-token storage, password recovery, email confirmation, and session revocation behavior.
+- [ ] Smoke-test the deployed site on desktop and mobile, including keyboard focus and loading/error states.
+
+Until these checks are complete, OpsFlow remains a deployed portfolio MVP rather than a production-validated multi-user operations system.
