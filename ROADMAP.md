@@ -148,3 +148,11 @@ PR #15 account management is merged and the application code is deployed. Its lo
 - [ ] Obtain explicit authorization before applying the account migration to hosted Supabase.
 - [ ] Validate workspace isolation, role permissions, and account CRUD with distinct hosted test identities after authorized schema activation.
 - [ ] Keep KPI/activity sample data clearly labeled until backed by verified shared records.
+
+
+## Maintenance follow-up — 2026-12-20 (documentation alignment)
+
+- [x] Refresh the shared-storage guide to describe multi-workspace access, ownership protections, account RLS, and current data boundaries.
+- [x] Separate repository/local CI validation from hosted Supabase activation and authorization.
+- [x] Document the hosted role-validation checklist and browser-local session-token trade-off.
+- [ ] Keep hosted schema activation and multi-identity validation blocked until separately authorized and completed.
