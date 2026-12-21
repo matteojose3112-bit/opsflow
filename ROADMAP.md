@@ -156,3 +156,11 @@ PR #15 account management is merged and the application code is deployed. Its lo
 - [x] Separate repository/local CI validation from hosted Supabase activation and authorization.
 - [x] Document the hosted role-validation checklist and browser-local session-token trade-off.
 - [ ] Keep hosted schema activation and multi-identity validation blocked until separately authorized and completed.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the React workspace, metrics helpers, session-storage boundary, mutation-response validation, Supabase migrations/RLS tests, and CI workflows.
+- The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
+- The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
+- No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
