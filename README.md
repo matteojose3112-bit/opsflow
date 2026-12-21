@@ -119,3 +119,11 @@ Status boundary: workspace-scoped tasks and operational exceptions, multi-worksp
 ## Maintenance review — 2026-12-20
 
 The latest recorded GitHub Pages deployment completed successfully on 2026-12-13. Workspace-scoped task/exception flows, workspace switching, ownership protections, and account-management application code are present. The account migration has not been applied to hosted Supabase; hosted multi-identity authorization and session-security validation remain outstanding. KPI snapshots and recent activity are still illustrative.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the React workspace, metrics helpers, session-storage boundary, mutation-response validation, Supabase migrations/RLS tests, and CI workflows.
+- The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
+- The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
+- No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
