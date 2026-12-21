@@ -130,3 +130,11 @@ OpsFlow is a practical learning project focused on business operations, structur
 - Clarified that account schema activation on hosted Supabase still requires separate explicit authorization.
 - Documented the browser `localStorage` session-token trade-off and reiterated that KPI/activity panels remain illustrative.
 - Documentation-only maintenance; no application code, hosted database, or production data was changed.
+
+
+## Maintenance review — 2026-12-21
+
+- Reviewed the React workspace, metrics helpers, session-storage boundary, mutation-response validation, Supabase migrations/RLS tests, and CI workflows.
+- The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
+- The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
+- No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
