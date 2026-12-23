@@ -21,6 +21,7 @@ create table if not exists public.automation_action_receipts (
   rule_id uuid not null,
   action_index integer not null check (action_index between 0 and 9),
   action_type text not null check (action_type in ('create_task', 'create_exception')),
+  action_fingerprint text not null,
   result jsonb not null default '{}'::jsonb check (jsonb_typeof(result) = 'object'),
   created_at timestamptz not null default now(),
   primary key (workspace_id, idempotency_key),
@@ -153,6 +154,7 @@ declare
   rule_row public.automation_rules%rowtype;
   action_key text;
   receipt_result jsonb;
+  receipt_fingerprint text;
   action_type text;
   action_id text;
   action_title text;
@@ -174,6 +176,7 @@ begin
   select * into event_row from public.automation_events
   where workspace_id = p_workspace_id and id = p_event_id;
   if not found then raise exception 'Automation event not found.' using errcode = '22023'; end if;
+  if event_row.status <> 'processing' then raise exception 'Automation event is not actively claimed.' using errcode = '22023'; end if;
 
   select * into rule_row from public.automation_rules
   where workspace_id = p_workspace_id and id = p_rule_id
@@ -214,8 +217,8 @@ begin
   end if;
 
   insert into public.automation_action_receipts (
-    workspace_id, idempotency_key, event_id, rule_id, action_index, action_type
-  ) values (p_workspace_id, action_key, p_event_id, p_rule_id, p_action_index, action_type)
+    workspace_id, idempotency_key, event_id, rule_id, action_index, action_type, action_fingerprint
+  ) values (p_workspace_id, action_key, p_event_id, p_rule_id, p_action_index, action_type, md5(p_action::text))
   on conflict (workspace_id, idempotency_key) do nothing;
 
   if not found then
