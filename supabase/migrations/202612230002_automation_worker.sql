@@ -222,8 +222,12 @@ begin
   on conflict (workspace_id, idempotency_key) do nothing;
 
   if not found then
-    select result into receipt_result from public.automation_action_receipts
+    select result, action_fingerprint into receipt_result, receipt_fingerprint
+    from public.automation_action_receipts
     where workspace_id = p_workspace_id and idempotency_key = action_key;
+    if receipt_fingerprint <> md5(p_action::text) then
+      raise exception 'Automation rule action changed during retry; manual review is required.' using errcode = '22023';
+    end if;
     return jsonb_build_object('duplicate', true, 'result', coalesce(receipt_result, '{}'::jsonb));
   end if;
 
