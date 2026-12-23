@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(12);
+select extensions.plan(14);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -105,9 +105,10 @@ select extensions.lives_ok(
   'trusted worker can execute an allowlisted action'
 );
 select extensions.lives_ok(
-  $$select public.execute_automation_action(
+  $select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
+    (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Automation follow-up"}'::jsonb
