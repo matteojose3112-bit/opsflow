@@ -59,7 +59,7 @@ select extensions.throws_ok(
   '42501', null, 'members cannot create automation rules'
 );
 select extensions.lives_ok(
-  $$update public.automation_rules set enabled = false where name = 'Escalate blocked work'$$$,
+  $$update public.automation_rules set enabled = false where name = 'Escalate blocked work'$$,
   'member update is safely filtered by row-level security'
 );
 select extensions.is(
@@ -100,7 +100,7 @@ select extensions.throws_ok(
 );
 select extensions.lives_ok(
   $$update public.accounts set health = 'critical'
-    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-account'$$$,
+    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-account'$$,
   'viewer account update is safely filtered by row-level security'
 );
 reset role;
