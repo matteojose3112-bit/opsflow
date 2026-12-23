@@ -77,7 +77,7 @@ select extensions.throws_ok(
 );
 
 select extensions.lives_ok(
-  $update public.tasks set status = 'blocked'
+  $$update public.tasks set status = 'blocked'
     where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-task'$,
   'task status updates remain available to workspace editors'
 );
