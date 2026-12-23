@@ -168,3 +168,17 @@ OpsFlow is a practical learning project focused on business operations, structur
 - Implementation is on `feat/automation-worker`; it is not merged to `main` yet.
 - CI and disposable local Supabase tests must pass before merge.
 - The migration has not been applied to hosted Supabase. No hosted database, production data, or credentials were changed.
+
+
+## Unreleased — Automation Center
+
+### Added
+- Added a workspace Automation Center with rule creation, editing, pause/enable, and deletion for owners/admins.
+- Added trigger selection for task status changes, exception creation/status changes, and account health changes.
+- Added optional exact-match conditions and validated internal actions to create tasks or operational exceptions.
+- Added workspace-scoped rule loading and recent execution history for workspace members.
+- Added responsive automation rules, editor, and execution-history layouts with loading, empty, and error states.
+
+### Boundaries
+- The UI does not execute automations in the browser.
+- Hosted automation migrations have not been applied. The Edge Function, server-side secret, and scheduler are not deployed/configured; no hosted database or production data was changed.
