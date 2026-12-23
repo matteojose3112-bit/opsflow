@@ -3,19 +3,36 @@ import { matchesConditions, validateAction } from "../_shared/automation.js";
 const MAX_ATTEMPTS = 5;
 const LEASE_SECONDS = 120;
 
-function jsonResponse(status, body) {
+type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string]: JsonValue };
+type AutomationEvent = {
+  workspace_id: string;
+  id: string;
+  event_type: string;
+  payload: Record<string, JsonValue>;
+  attempt_count: number;
+};
+type AutomationRule = {
+  id: string;
+  workspace_id: string;
+  trigger_type: string;
+  conditions: Record<string, JsonValue>;
+  actions: unknown[];
+};
+type RunStatus = "running" | "skipped" | "succeeded" | "failed";
+
+function jsonResponse(status: number, body: Record<string, unknown>): Response {
   return new Response(JSON.stringify(body), {
     status,
     headers: { "content-type": "application/json; charset=utf-8" },
   });
 }
 
-function safeError(error) {
+function safeError(error: unknown): string {
   const message = error instanceof Error ? error.message : "Automation processing failed.";
   return message.replace(/[\r\n\t]+/g, " ").slice(0, 500);
 }
 
-function sameSecret(left, right) {
+function sameSecret(left: string, right: string): boolean {
   const a = new TextEncoder().encode(left);
   const b = new TextEncoder().encode(right);
   if (a.length !== b.length) return false;
@@ -24,9 +41,9 @@ function sameSecret(left, right) {
   return difference === 0;
 }
 
-function createSupabaseClient(baseUrl, serviceKey) {
+function createSupabaseClient(baseUrl: string, serviceKey: string) {
   const root = baseUrl.replace(/\/$/, "");
-  async function request(path, init = {}) {
+  async function request(path: string, init: RequestInit = {}): Promise<any> {
     const response = await fetch(`${root}/rest/v1/${path}`, {
       ...init,
       headers: {
@@ -41,8 +58,8 @@ function createSupabaseClient(baseUrl, serviceKey) {
     return body ? JSON.parse(body) : null;
   }
   return {
-    rpc: (name, args) => request(`rpc/${name}`, { method: "POST", body: JSON.stringify(args) }),
-    async rulesFor(event) {
+    rpc: (name: string, args: Record<string, unknown>) => request(`rpc/${name}`, { method: "POST", body: JSON.stringify(args) }),
+    async rulesFor(event: AutomationEvent): Promise<AutomationRule[]> {
       const query = new URLSearchParams({
         workspace_id: `eq.${event.workspace_id}`,
         trigger_type: `eq.${event.event_type}`,
@@ -51,7 +68,15 @@ function createSupabaseClient(baseUrl, serviceKey) {
       });
       return request(`automation_rules?${query.toString()}`);
     },
-    async saveRun(event, rule, idempotencyKey, status, attemptCount, result = {}, errorMessage = null) {
+    async saveRun(
+      event: AutomationEvent,
+      rule: AutomationRule,
+      idempotencyKey: string,
+      status: RunStatus,
+      attemptCount: number,
+      result: Record<string, unknown> = {},
+      errorMessage: string | null = null,
+    ): Promise<void> {
       const query = new URLSearchParams({ on_conflict: "workspace_id,idempotency_key" });
       return request(`automation_runs?${query.toString()}`, {
         method: "POST",
@@ -73,7 +98,7 @@ function createSupabaseClient(baseUrl, serviceKey) {
   };
 }
 
-async function processEvent(client, event) {
+async function processEvent(client: ReturnType<typeof createSupabaseClient>, event: AutomationEvent): Promise<void> {
   const rules = await client.rulesFor(event);
   for (const rule of rules) {
     const runKey = `${event.id}:${rule.id}`;
@@ -134,7 +159,7 @@ Deno.serve(async (request) => {
   }
 
   const client = createSupabaseClient(supabaseUrl, serviceKey);
-  let events;
+  let events: AutomationEvent[];
   try {
     events = await client.rpc("claim_automation_events", {
       p_batch_size: batchSize,
