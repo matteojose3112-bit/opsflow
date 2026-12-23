@@ -79,6 +79,25 @@ select extensions isnt(
   current_setting('test.old_lease_token'),
   'reclaim rotates the lease ownership token'
 );
+select extensions.is(
+  public.complete_automation_event(
+    '71000000-0000-4000-8000-000000000001',
+    current_setting('test.worker_event_id')::uuid,
+    current_setting('test.old_lease_token')::uuid
+  ),
+  false,
+  'stale worker cannot complete a reclaimed event'
+);
+select extensions.is(
+  public.fail_automation_event(
+    '71000000-0000-4000-8000-000000000001',
+    current_setting('test.worker_event_id')::uuid,
+    current_setting('test.old_lease_token')::uuid,
+    'stale worker failure'
+  ),
+  null::text,
+  'stale worker cannot fail a reclaimed event'
+);
 select extensions.throws_ok(
   $select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
@@ -87,14 +106,14 @@ select extensions.throws_ok(
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Stale worker action"}'::jsonb
-  )$,
+  )$$,
   '22023',
   'Automation event lease was lost.',
   'stale worker cannot execute an action after lease recovery'
 );
 
 select extensions.lives_ok(
-  $$select public.execute_automation_action(
+  $$$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
@@ -105,7 +124,7 @@ select extensions.lives_ok(
   'trusted worker can execute an allowlisted action'
 );
 select extensions.lives_ok(
-  $select public.execute_automation_action(
+  $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
