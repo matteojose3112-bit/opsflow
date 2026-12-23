@@ -99,7 +99,7 @@ select extensions.is(
   'stale worker cannot fail a reclaimed event'
 );
 select extensions.throws_ok(
-  $select public.execute_automation_action(
+  $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     current_setting('test.old_lease_token')::uuid,
@@ -113,7 +113,7 @@ select extensions.throws_ok(
 );
 
 select extensions.lives_ok(
-  $$$select public.execute_automation_action(
+  $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
