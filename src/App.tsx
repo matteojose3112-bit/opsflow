@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import MouseEffects from './components/layout/MouseEffects';
+import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
 import { sampleData } from './data/sampleData';
 import { formatKpiValue, getDashboardSummary, isKpiOnTarget, isOverdue } from './lib/metrics';
 import type { Account, OperationalException, Task, TaskPriority, TaskStatus } from './types';
@@ -67,10 +68,17 @@ interface AppProps {
   onUpdateAccount: (accountId: string, input: Omit<Account, 'id' | 'updatedAt'>) => Promise<void>;
   onDeleteAccount: (accountId: string) => Promise<void>;
   onExceptionStatusChange: (exceptionId: string, status: OperationalException['status']) => Promise<void>;
+  automationRules: AutomationRule[];
+  automationRuns: AutomationRun[];
+  automationLoading: boolean;
+  automationError: string;
+  onRefreshAutomations: () => void;
+  onSaveAutomation: (input: Omit<AutomationRule, 'id' | 'created_at' | 'updated_at'>, id?: string) => Promise<void>;
+  onDeleteAutomation: (id: string) => Promise<void>;
   onSignOut: () => void;
 }
 
-function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, onSignOut }: AppProps) {
+function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [activeNav, setActiveNav] = useState('Overview');
@@ -142,8 +150,9 @@ function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, 
               ['Activity', '↗'],
               ['Exceptions', '△'],
               ['Performance', '⌁'],
+              ['Automations', '⚡'],
             ].map(([label, glyph]) => (
-              <button key={label} className={`nav-item ${activeNav === label ? 'active' : ''}`} type="button" onClick={() => { setActiveNav(label); if (label === 'Tasks') document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Exceptions') document.getElementById('exceptions')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Activity') document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Performance') document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Accounts') document.getElementById('accounts')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Overview') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <button key={label} className={`nav-item ${activeNav === label ? 'active' : ''}`} type="button" onClick={() => { setActiveNav(label); if (label === 'Tasks') document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Exceptions') document.getElementById('exceptions')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Activity') document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Performance') document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Accounts') document.getElementById('accounts')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Automations') document.getElementById('automations')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Overview') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
                 <span className="nav-glyph">{glyph}</span><span>{label}</span>
                 {label === 'Exceptions' && <span className="nav-count">{summary.openExceptions}</span>}
               </button>
@@ -208,6 +217,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, 
             </section>
 
             <section className="accounts-section" id="accounts">{accountsError&&<p className="workspace-error" role="alert">Account data could not be loaded: {accountsError}</p>}<div className="accounts-heading"><div><h2>Account health</h2><p>A quick read on the teams and customers you support.</p></div><div className="accounts-heading-actions"><span className="accounts-total">{accounts.length} accounts</span>{role !== 'viewer' && <button className="secondary-button" type="button" onClick={() => editAccount()}>＋ Add account</button>}</div></div><div className="account-grid">{accounts.map(account=><article className="account-card" key={account.id}><div className="account-card-top"><span className="account-monogram">{initials(account.name)}</span><span className={`health-pill health-${account.health}`}><i />{account.health.replace('_',' ')}</span></div><strong>{account.name}</strong><span className="account-industry">{account.industry}</span><div className="account-card-footer"><span>{account.owner}</span><span>Updated {formatDate(account.updatedAt)}</span></div>{role !== 'viewer' && <div className="account-actions"><button type="button" onClick={() => editAccount(account)}>Edit</button>{(role === 'owner' || role === 'admin') && <button type="button" className="danger-action" onClick={() => removeAccount(account)}>Delete</button>}</div>}</article>)}{accounts.length===0&&<div className="empty-state">{accountsError?'Account records are unavailable until the data connection is restored.':'No accounts in this workspace yet.'}</div>}</div></section>
+            <AutomationCenter rules={automationRules} runs={automationRuns} canManage={role === 'owner' || role === 'admin'} loading={automationLoading} loadError={automationError} onSave={onSaveAutomation} onDelete={onDeleteAutomation} onRefresh={onRefreshAutomations} />
             <footer className="app-footer"><span><span className="footer-mark">◈</span> OpsFlow <span className="footer-divider">/</span> Operational clarity, every day.</span><span>SHARED WORKSPACE · MVP <i /></span></footer>
           </div>
         </main>

@@ -129,10 +129,10 @@ The latest recorded GitHub Pages deployment completed successfully on 2026-12-13
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
 
 
-## Automation foundation — in progress
+## Workflow automation — implementation merged, hosted activation pending
 
-The automation database foundation is merged to `main` in PR #29. It provides workspace-scoped rules, a private transactional event outbox, and execution-history records for task status changes, exception creation/status changes, and account health changes.
+The automation foundation (PR #29), trusted worker (PR #30), and Automation Center UI are implemented on `main`. Workspace owners/admins can create, edit, pause, enable, and delete rules; workspace members can inspect recent execution history. Rules support task status, exception, and account-health triggers, exact-match conditions, and internal actions to create tasks or exceptions.
 
-The next worker implementation is being developed on `feat/automation-worker`: a secret-authenticated Supabase Edge Function, atomic event claims, lease recovery, bounded retries, strict action validation, and idempotent task/exception creation. It is not merged or deployed yet, and no scheduler is configured.
+The worker uses a private transactional outbox, atomic claims, expiring leases, bounded retries, and idempotent action receipts. External integrations are not enabled.
 
-**Hosted Supabase remains untouched.** Both automation migrations require separate authorization before application to the hosted project. The worker is not active until the migration, Edge Function, secret, and trusted invocation schedule are configured. See [docs/automation.md](./docs/automation.md) for the architecture and rollout boundary.
+**Hosted Supabase remains untouched.** Automation migrations have not been applied, the Edge Function is not deployed, and no worker secret or scheduler is configured. No automation is active in production. See [docs/automation.md](./docs/automation.md).
