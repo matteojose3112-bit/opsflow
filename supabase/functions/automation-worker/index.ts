@@ -7,6 +7,7 @@ type JsonValue = null | boolean | number | string | JsonValue[] | { [key: string
 type AutomationEvent = {
   workspace_id: string;
   id: string;
+  lease_token: string;
   event_type: string;
   payload: Record<string, JsonValue>;
   attempt_count: number;
@@ -119,6 +120,7 @@ async function processEvent(client: ReturnType<typeof createSupabaseClient>, eve
         const result = await client.rpc("execute_automation_action", {
           p_workspace_id: event.workspace_id,
           p_event_id: event.id,
+          p_lease_token: event.lease_token,
           p_rule_id: rule.id,
           p_action_index: index,
           p_action: action,
@@ -178,6 +180,7 @@ Deno.serve(async (request) => {
       const completed = await client.rpc("complete_automation_event", {
         p_workspace_id: event.workspace_id,
         p_event_id: event.id,
+        p_lease_token: event.lease_token,
       });
       if (completed !== true) throw new Error("Event lease was lost before completion.");
       processed += 1;
@@ -187,6 +190,7 @@ Deno.serve(async (request) => {
         await client.rpc("fail_automation_event", {
           p_workspace_id: event.workspace_id,
           p_event_id: event.id,
+          p_lease_token: event.lease_token,
           p_error: safeError(error),
           p_retry_seconds: Math.min(3600, 30 * 2 ** Math.max(0, event.attempt_count - 1)),
           p_max_attempts: MAX_ATTEMPTS,
