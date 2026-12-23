@@ -164,3 +164,24 @@ PR #15 account management is merged and the application code is deployed. Its lo
 - The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
 - The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
+
+
+## Phase 5 — Workflow automation
+
+**Status: Database foundation implemented on `feat/automation-foundation` · Worker and UI not yet implemented · Hosted migration not applied**
+
+- [x] Define workspace-scoped automation rule records with typed trigger categories, JSON conditions, and bounded action arrays.
+- [x] Add a private transactional event outbox populated by database triggers for task status, exception, and account-health changes.
+- [x] Add workspace-scoped execution-history records with status, attempts, result, and error fields.
+- [x] Restrict rule management to workspace owners/admins; keep event processing and run writes server-owned.
+- [x] Add pgTAP coverage for rule validation, role boundaries, and transactional task-event capture.
+- [ ] Run the new migration and pgTAP suite in GitHub Actions and address any failures.
+- [ ] Implement a trusted server-side worker with atomic event claiming, idempotency, bounded retries, and structured run records.
+- [ ] Validate rule conditions and action payloads against strict schemas before execution.
+- [ ] Implement the first internal actions: create a follow-up task and create an operational exception.
+- [ ] Add an automation center UI for rule management and run history.
+- [ ] Add exception/account trigger regression tests and worker failure/retry tests.
+- [ ] Obtain separate authorization before applying the automation migration to hosted Supabase.
+- [ ] Validate workspace isolation and execution permissions against hosted test identities.
+
+The event outbox is intentionally not exposed to browser users. Domain changes and event creation commit together, so a later worker can process events even if the user closes the app. The worker must never trust arbitrary JSON action payloads or run with browser credentials.
