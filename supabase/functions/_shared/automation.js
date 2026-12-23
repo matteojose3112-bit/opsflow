@@ -20,7 +20,9 @@ export function matchesConditions(eventType, conditions, payload) {
   }
   const allowed = EVENT_FIELDS[eventType];
   for (const [key, expected] of Object.entries(conditions)) {
-    if (!allowed.includes(key) || !Object.hasOwn(payload, key) || payload[key] !== expected) {
+    if (!allowed.includes(key) || !Object.hasOwn(payload, key) ||
+        (expected !== null && !["string", "number", "boolean"].includes(typeof expected)) ||
+        payload[key] !== expected) {
       return false;
     }
   }
