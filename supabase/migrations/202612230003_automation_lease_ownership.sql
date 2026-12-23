@@ -158,7 +158,8 @@ begin
   where workspace_id = p_workspace_id and id = p_event_id
   for update;
   if not found then raise exception 'Automation event not found.' using errcode = '22023'; end if;
-  if event_row.status <> 'processing' or event_row.lease_token is distinct from p_lease_token then
+  if p_lease_token is null or event_row.lease_token is null
+     or event_row.status <> 'processing' or event_row.lease_token is distinct from p_lease_token then
     raise exception 'Automation event lease was lost.' using errcode = '22023';
   end if;
 
