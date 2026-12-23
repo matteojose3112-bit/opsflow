@@ -2,9 +2,9 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react';
 
 type Trigger = 'task.status_changed' | 'exception.created' | 'exception.status_changed' | 'account.health_changed';
 type ActionType = 'create_task' | 'create_exception';
-type Rule = { id: string; name: string; description: string; trigger_type: Trigger; conditions: Record<string, unknown>; actions: Record<string, unknown>[]; enabled: boolean; created_at: string; updated_at: string };
-type Run = { id: string; rule_id: string | null; status: string; attempt_count: number; error_message: string | null; result: Record<string, unknown>; created_at: string; finished_at: string | null };
-type Props = { rules: Rule[]; runs: Run[]; canManage: boolean; loading: boolean; loadError: string; onSave: (input: Omit<Rule, 'id' | 'created_at' | 'updated_at'>, id?: string) => Promise<void>; onDelete: (id: string) => Promise<void>; onRefresh: () => void };
+export type AutomationRule = { id: string; name: string; description: string; trigger_type: Trigger; conditions: Record<string, unknown>; actions: Record<string, unknown>[]; enabled: boolean; created_at: string; updated_at: string };
+export type AutomationRun = { id: string; rule_id: string | null; status: string; attempt_count: number; error_message: string | null; result: Record<string, unknown>; created_at: string; finished_at: string | null };
+type Props = { rules: AutomationRule[]; runs: AutomationRun[]; canManage: boolean; loading: boolean; loadError: string; onSave: (input: Omit<Rule, 'id' | 'created_at' | 'updated_at'>, id?: string) => Promise<void>; onDelete: (id: string) => Promise<void>; onRefresh: () => void };
 
 const triggerLabels: Record<Trigger, string> = {
   'task.status_changed': 'Task status changes',
@@ -44,7 +44,7 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
     setEditingId(undefined); setName(''); setDescription(''); setTrigger('task.status_changed'); setConditionField(''); setConditionValue('');
     setActionType('create_task'); setActionTitle(''); setActionDescription(''); setActionOwner('Automation'); setActionPriority('medium'); setActionSeverity('medium');
   }
-  function editRule(rule: Rule) {
+  function editRule(rule: AutomationRule) {
     const action = rule.actions[0] ?? {};
     const condition = Object.entries(rule.conditions)[0] ?? ['', ''];
     setEditingId(rule.id); setName(rule.name); setDescription(rule.description); setTrigger(rule.trigger_type);
