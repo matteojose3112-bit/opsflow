@@ -168,20 +168,22 @@ PR #15 account management is merged and the application code is deployed. Its lo
 
 ## Phase 5 — Workflow automation
 
-**Status: Database foundation implemented on `feat/automation-foundation` · Worker and UI not yet implemented · Hosted migration not applied**
+**Status: Database foundation merged to `main` · Trusted worker implementation under review · Hosted migration not applied**
 
-- [x] Define workspace-scoped automation rule records with typed trigger categories, JSON conditions, and bounded action arrays.
+- [x] Define workspace-scoped automation rules with typed trigger categories, JSON conditions, and bounded action arrays.
 - [x] Add a private transactional event outbox populated by database triggers for task status, exception, and account-health changes.
-- [x] Add workspace-scoped execution-history records with status, attempts, result, and error fields.
-- [x] Restrict rule management to workspace owners/admins; keep event processing and run writes server-owned.
-- [x] Add pgTAP coverage for rule validation, role boundaries, and transactional task-event capture.
-- [ ] Run the new migration and pgTAP suite in GitHub Actions and address any failures.
-- [ ] Implement a trusted server-side worker with atomic event claiming, idempotency, bounded retries, and structured run records.
-- [ ] Validate rule conditions and action payloads against strict schemas before execution.
-- [ ] Implement the first internal actions: create a follow-up task and create an operational exception.
+- [x] Add workspace-scoped execution-history records and role-restricted policies.
+- [x] Pass the automation foundation migration and pgTAP tests in GitHub Actions; merge PR #29 to `main`.
+- [x] Implement an authenticated Supabase Edge Function for trusted event processing.
+- [x] Add atomic event claiming with `FOR UPDATE SKIP LOCKED`, expiring leases, stale-lease recovery, and bounded retries.
+- [x] Add strict allowlisted condition and action validation.
+- [x] Add transactional idempotency receipts for follow-up task and operational exception creation.
+- [ ] Pass CI, Deno type-checking, and disposable local Supabase worker regression tests on the new worker PR.
+- [ ] Merge the reviewed worker implementation to `main`.
+- [ ] Configure a trusted scheduler and server-side worker secret after hosted deployment is separately authorized.
 - [ ] Add an automation center UI for rule management and run history.
-- [ ] Add exception/account trigger regression tests and worker failure/retry tests.
-- [ ] Obtain separate authorization before applying the automation migration to hosted Supabase.
+- [ ] Add end-to-end tests for exception/account triggers, retry recovery, and worker failure scenarios.
+- [ ] Obtain separate authorization before applying automation migrations to hosted Supabase.
 - [ ] Validate workspace isolation and execution permissions against hosted test identities.
 
-The event outbox is intentionally not exposed to browser users. Domain changes and event creation commit together, so a later worker can process events even if the user closes the app. The worker must never trust arbitrary JSON action payloads or run with browser credentials.
+The worker is not active merely because its code is merged. It requires the supporting migration, Edge Function deployment, a server-side secret, and a deliberate invocation schedule. Browser clients never receive the service-role key.

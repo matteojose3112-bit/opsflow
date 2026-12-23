@@ -153,3 +153,18 @@ OpsFlow is a practical learning project focused on business operations, structur
 - Implemented on `feat/automation-foundation`; not merged to `main`.
 - The automation worker, action execution, UI, retry processing, and end-to-end tests are not implemented yet.
 - The new migration has not been applied to hosted Supabase. No hosted database or production data was changed.
+
+
+## Unreleased — Trusted automation worker
+
+### Added
+- Added a Supabase Edge Function that authenticates with a dedicated server-side worker secret.
+- Added atomic event claiming, expiring leases, stale-lease recovery, bounded retries, and terminal failure handling.
+- Added strict event-condition and action-payload validation for the first internal actions: create task and create exception.
+- Added transactional idempotency receipts so retrying an action cannot create duplicate domain records.
+- Added pgTAP and Node regression coverage for worker claims, action idempotency, and validation.
+
+### Status and validation boundary
+- Implementation is on `feat/automation-worker`; it is not merged to `main` yet.
+- CI and disposable local Supabase tests must pass before merge.
+- The migration has not been applied to hosted Supabase. No hosted database, production data, or credentials were changed.
