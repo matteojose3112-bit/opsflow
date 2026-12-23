@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import App from './App';
+import type { AutomationRule, AutomationRun } from './components/automation/AutomationCenter';
 import type { Account, OperationalException, Task, TaskStatus } from './types';
 import './AuthApp.css';
 import { confirmSingleUpdatedRow } from './lib/mutationResponse.js';
@@ -81,6 +82,10 @@ export default function AuthApp() {
   const [tasks, setTasks] = useState<Task[]>([]);
   const [exceptions, setExceptions] = useState<OperationalException[]>([]);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
+  const [automationRules, setAutomationRules] = useState<AutomationRule[]>([]);
+  const [automationRuns, setAutomationRuns] = useState<AutomationRun[]>([]);
+  const [automationLoading, setAutomationLoading] = useState(false);
+  const [automationError, setAutomationError] = useState('');
 
   const signOut = useCallback(async () => {
     if (session && supabaseUrl && publishableKey) {
@@ -160,6 +165,49 @@ export default function AuthApp() {
     } finally { setLoadingWorkspace(false); }
   }, [session, workspaces, workspace, refreshSession]);
 
+
+  const loadAutomations = useCallback(async () => {
+    if (!session || !workspace) return;
+    setAutomationLoading(true); setAutomationError('');
+    try {
+      const active = await refreshSession(session);
+      const [ruleRows, runRows] = await Promise.all([
+        request<AutomationRule[]>(active, 'automation_rules?select=id,name,description,trigger_type,conditions,actions,enabled,created_at,updated_at&workspace_id=eq.' + encodeURIComponent(workspace.id) + '&order=created_at.desc'),
+        request<AutomationRun[]>(active, 'automation_runs?select=id,rule_id,status,attempt_count,error_message,result,created_at,finished_at&workspace_id=eq.' + encodeURIComponent(workspace.id) + '&order=created_at.desc&limit=30'),
+      ]);
+      setAutomationRules(ruleRows); setAutomationRuns(runRows);
+    } catch (cause) {
+      setAutomationError(cause instanceof Error ? cause.message : 'Automation data could not be loaded. Apply the automation migrations before using this area.');
+      setAutomationRules([]); setAutomationRuns([]);
+    } finally { setAutomationLoading(false); }
+  }, [session, workspace, refreshSession]);
+
+  useEffect(() => { void loadAutomations(); }, [loadAutomations]);
+
+  const saveAutomation = useCallback(async (input: Omit<AutomationRule, 'id' | 'created_at' | 'updated_at'>, id?: string) => {
+    if (!session || !workspace || workspace.role !== 'owner' && workspace.role !== 'admin') throw new Error('Only workspace owners and admins can manage automation rules.');
+    const active = await refreshSession(session);
+    const path = id
+      ? 'automation_rules?workspace_id=eq.' + encodeURIComponent(workspace.id) + '&id=eq.' + encodeURIComponent(id) + '&select=id,name,description,trigger_type,conditions,actions,enabled,created_at,updated_at'
+      : 'automation_rules?select=id,name,description,trigger_type,conditions,actions,enabled,created_at,updated_at';
+    const rows = await request<AutomationRule[]>(active, path, {
+      method: id ? 'PATCH' : 'POST',
+      headers: { Prefer: 'return=representation' },
+      body: JSON.stringify(id ? input : { ...input, workspace_id: workspace.id, created_by: active.user.id }),
+    });
+    if (rows.length !== 1) throw new Error('The automation rule was not saved. Refresh and try again.');
+    setAutomationRules(current => id ? current.map(rule => rule.id === id ? rows[0] : rule) : [rows[0], ...current]);
+  }, [session, workspace, refreshSession]);
+
+  const deleteAutomation = useCallback(async (id: string) => {
+    if (!session || !workspace || workspace.role !== 'owner' && workspace.role !== 'admin') throw new Error('Only workspace owners and admins can delete automation rules.');
+    const active = await refreshSession(session);
+    const rows = await request<Array<{ id: string }>>(active,
+      'automation_rules?workspace_id=eq.' + encodeURIComponent(workspace.id) + '&id=eq.' + encodeURIComponent(id) + '&select=id',
+      { method: 'DELETE', headers: { Prefer: 'return=representation' } });
+    if (rows.length !== 1) throw new Error('The automation rule was not deleted. It may have changed or already been removed.');
+    setAutomationRules(current => current.filter(rule => rule.id !== id));
+  }, [session, workspace, refreshSession]);
 
   const createAccount = useCallback(async (input: Omit<Account, 'id' | 'updatedAt'>) => {
     if (!session || !workspace || workspace.role === 'viewer') throw new Error('Your workspace role is read-only.');
@@ -247,5 +295,5 @@ export default function AuthApp() {
   if (error && !workspace) return <main className="auth-screen"><section className="auth-card"><h1>Workspace unavailable</h1><p className="auth-error">{error}</p><button className="auth-submit" onClick={() => { setError(''); setSession(current => current ? { ...current } : null); }}>Retry</button><button className="auth-toggle" onClick={() => void signOut()}>Sign out</button></section></main>;
   if (!workspace) return <main className="auth-screen"><section className="auth-card"><h1>Loading OpsFlow…</h1><p>Preparing your workspace.</p></section></main>;
 
-  return <App onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onSignOut={() => void signOut()} />;
+  return <App automationRules={automationRules} automationRuns={automationRuns} automationLoading={automationLoading} automationError={automationError} onRefreshAutomations={() => void loadAutomations()} onSaveAutomation={saveAutomation} onDeleteAutomation={deleteAutomation} onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onSignOut={() => void signOut()} />;
 }
