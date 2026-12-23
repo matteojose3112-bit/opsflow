@@ -182,3 +182,10 @@ OpsFlow is a practical learning project focused on business operations, structur
 ### Boundaries
 - The UI does not execute automations in the browser.
 - Hosted automation migrations have not been applied. The Edge Function, server-side secret, and scheduler are not deployed/configured; no hosted database or production data was changed.
+
+
+## 2026-12-23 — Automation validation documentation
+
+- Added a step-by-step local validation procedure for the automation migrations, Edge Function, Automation Center, and trigger-to-action lifecycle.
+- Added rejection, role-isolation, idempotency, retry, and loop-prevention checks.
+- Documented a separate hosted-staging gate and explicit authorization boundary; no hosted Supabase project, database, secrets, scheduler, or production data was changed.

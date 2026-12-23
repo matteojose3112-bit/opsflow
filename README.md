@@ -136,3 +136,8 @@ The automation foundation (PR #29), trusted worker (PR #30), and Automation Cent
 The worker uses a private transactional outbox, atomic claims, expiring leases, bounded retries, and idempotent action receipts. External integrations are not enabled.
 
 **Hosted Supabase remains untouched.** Automation migrations have not been applied, the Edge Function is not deployed, and no worker secret or scheduler is configured. No automation is active in production. See [docs/automation.md](./docs/automation.md).
+
+
+## Workflow automation validation
+
+The automation foundation, trusted worker, and Automation Center are implemented in the repository, but hosted activation is still pending. Follow [the automation validation runbook](./docs/automation-validation.md) to test the complete lifecycle locally and prepare a separate staging project safely. Do not apply hosted migrations or configure a worker secret/scheduler without explicit authorization.
