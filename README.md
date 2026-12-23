@@ -9,11 +9,11 @@ OpsFlow is a multi-workspace operations dashboard for turning day-to-day busines
 
 ## Current status
 
-**Deployed portfolio MVP · Account management merged to main and deployed · Hosted Supabase activation and validation outstanding**
+**Deployed portfolio MVP · Internal automation implementation merged to main · Hosted Supabase activation and validation outstanding**
 
 The React + TypeScript application is deployed to GitHub Pages. Supabase Auth provides email/password authentication, and workspace-scoped task and operational-exception reads and status updates use PostgreSQL row-level security (RLS). Signed-in users can switch between workspaces they belong to; the selector displays their role and reloads the selected workspace's tasks and exceptions.
 
-The ownership-hardening and multi-workspace changes are merged to `main`. CI, disposable local Supabase migration/pgTAP tests, and GitHub Pages deployment passed after the latest merge. The multi-workspace regression suite includes 36 pgTAP assertions. These automated checks do not replace live validation against separate hosted test identities.
+The ownership-hardening, multi-workspace, account-management, and internal automation changes are merged to `main`. Current-main CI and GitHub Pages deployment pass; the disposable local Supabase database workflow has passed 84 assertions on the automation lease-hardening code. These automated checks do not replace live validation against separate hosted test identities or a hosted staging project.
 
 ## Implemented
 
@@ -29,6 +29,10 @@ The ownership-hardening and multi-workspace changes are merged to `main`. CI, di
 - Viewer-role read-only restrictions enforced in the interface and database policies.
 - Regression tests for malformed and mismatched mutation responses, cross-workspace access, and viewer write denial.
 - Disposable local Supabase configuration and GitHub Actions database security workflow.
+- Workspace-scoped automation rules and transactional event outbox for task, exception, and account-health events.
+- Trusted server-side automation worker with atomic claims, lease-token fencing, bounded retries, validation, and idempotent internal task/exception actions.
+- Automation Center for owner/admin rule management and workspace-member execution history.
+- Local-first automation validation runbook; hosted activation remains gated.
 - Reduced-motion and touch-device handling.
 - GitHub Actions CI and GitHub Pages deployment configured for the `/opsflow/` project path.
 
@@ -141,3 +145,8 @@ The worker uses a private transactional outbox, atomic claims, expiring leases, 
 ## Workflow automation validation
 
 The automation foundation, trusted worker, and Automation Center are implemented in the repository, but hosted activation is still pending. Follow [the automation validation runbook](./docs/automation-validation.md) to test the complete lifecycle locally and prepare a separate staging project safely. Do not apply hosted migrations or configure a worker secret/scheduler without explicit authorization.
+
+
+## Final repository status — 2026-12-23
+
+The current main branch has passing CI and GitHub Pages deployment checks. The automation implementation and its local validation documentation are merged. Remaining work is external validation, not another repository feature sprint: activate and test the account/automation migrations only on a separately confirmed staging Supabase project, deploy the worker there, and verify role isolation with synthetic identities. No hosted Supabase migration, Edge Function deployment, worker secret, or scheduler has been configured. Keep real customer data out of the demo until hosted security validation is complete.
