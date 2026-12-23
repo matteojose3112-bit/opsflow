@@ -1,5 +1,15 @@
 # Changelog
 
+## Automation lease ownership hardening — 2026-12-23
+
+- Added a unique lease token to each claimed automation event and rotate it whenever an expired event is reclaimed.
+- Require the current token for action execution, event completion, and failure/retry updates; stale workers can no longer mutate a reclaimed event.
+- Lock the event row while validating the token and committing an action, preventing a concurrent reclaim during the action transaction.
+- Added pgTAP coverage for lease rotation and rejection of stale-worker actions.
+- Added migration `202612230003_automation_lease_ownership.sql` and updated the local/staging validation runbook.
+- Repository-only change: no hosted Supabase migration or deployment was performed.
+
+
 ## Documentation maintenance — 2026-12-07
 
 - Corrected the release boundary: PR #15 account schema and CRUD workflows are merged to `main`, and the application code is deployed.
