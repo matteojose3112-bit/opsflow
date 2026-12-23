@@ -66,3 +66,8 @@ No scheduler is configured by this change. The worker is not active until the mi
 ## Current implementation boundary
 
 The first migration adds the rule catalog, event outbox, run ledger, role policies, and domain triggers. The worker milestone adds atomic claiming, lease recovery, retry handling, strict condition/action validation, idempotent internal actions, and structured run records. The Automation Center UI is implemented: owners/admins can create, edit, enable/pause, and delete rules; workspace members can view recent runs. The form exposes the supported triggers, a single exact-match condition, and one allowlisted create-task or create-exception action. A scheduler, external integrations, and hosted validation remain separate milestones.
+
+
+## Validation procedure
+
+Use [the automation validation runbook](./automation-validation.md) for the disposable local database test, local Edge Function invocation, authentication/retry/idempotency checks, and the separate hosted-staging gate. It intentionally keeps production deployment out of scope.
