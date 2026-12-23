@@ -131,6 +131,8 @@ The latest recorded GitHub Pages deployment completed successfully on 2026-12-13
 
 ## Automation foundation — in progress
 
-The automation foundation is being developed on `feat/automation-foundation`. The first database milestone introduces workspace-scoped deterministic rule definitions, a private transactional event outbox, and execution-history records. PostgreSQL triggers capture task status changes, exception creation/status changes, and account health changes in the same transaction as the underlying record update.
+The automation database foundation is merged to `main` in PR #29. It provides workspace-scoped rules, a private transactional event outbox, and execution-history records for task status changes, exception creation/status changes, and account health changes.
 
-**This is not an active automation engine yet.** A trusted server-side worker, condition/action validation, retries, and an automation management interface are subsequent milestones. The migration has not been applied to hosted Supabase. See [docs/automation.md](./docs/automation.md) for the architecture and rollout boundary.
+The next worker implementation is being developed on `feat/automation-worker`: a secret-authenticated Supabase Edge Function, atomic event claims, lease recovery, bounded retries, strict action validation, and idempotent task/exception creation. It is not merged or deployed yet, and no scheduler is configured.
+
+**Hosted Supabase remains untouched.** Both automation migrations require separate authorization before application to the hosted project. The worker is not active until the migration, Edge Function, secret, and trusted invocation schedule are configured. See [docs/automation.md](./docs/automation.md) for the architecture and rollout boundary.
