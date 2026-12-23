@@ -101,7 +101,7 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 5 — Workflow automation
 
-**Status: Rule foundation, trusted worker, and Automation Center UI implemented and merged · Hosted activation pending**
+**Status: Rule foundation, trusted worker, Automation Center, and validation runbook merged to `main` · CI passed · Hosted activation and validation pending**
 
 - [x] Define workspace-scoped triggers, exact-match conditions, and allowlisted actions.
 - [x] Capture task, exception, and account-health events in a private transactional outbox.
@@ -148,7 +148,7 @@ Build in small steps, verify each milestone, and introduce complexity only when 
 
 ---
 
-Review date: 2026-12-07
+Review date: 2026-12-23
 
 
 ## Maintenance review — 2026-12-07
@@ -180,24 +180,21 @@ PR #15 account management is merged and the application code is deployed. Its lo
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
 
 
-## Phase 5 — Workflow automation
 
-**Status: Database foundation merged to `main` · Trusted worker implementation under review · Hosted migration not applied**
+## Automation implementation review — 2026-12-23
 
-- [x] Define workspace-scoped automation rules with typed trigger categories, JSON conditions, and bounded action arrays.
-- [x] Add a private transactional event outbox populated by database triggers for task status, exception, and account-health changes.
-- [x] Add workspace-scoped execution-history records and role-restricted policies.
-- [x] Pass the automation foundation migration and pgTAP tests in GitHub Actions; merge PR #29 to `main`.
-- [x] Implement an authenticated Supabase Edge Function for trusted event processing.
-- [x] Add atomic event claiming with `FOR UPDATE SKIP LOCKED`, expiring leases, stale-lease recovery, and bounded retries.
-- [x] Add strict allowlisted condition and action validation.
-- [x] Add transactional idempotency receipts for follow-up task and operational exception creation.
-- [ ] Pass CI, Deno type-checking, and disposable local Supabase worker regression tests on the new worker PR.
-- [ ] Merge the reviewed worker implementation to `main`.
-- [ ] Configure a trusted scheduler and server-side worker secret after hosted deployment is separately authorized.
-- [ ] Add an automation center UI for rule management and run history.
-- [ ] Add end-to-end tests for exception/account triggers, retry recovery, and worker failure scenarios.
-- [ ] Obtain separate authorization before applying automation migrations to hosted Supabase.
-- [ ] Validate workspace isolation and execution permissions against hosted test identities.
+**Status: Repository implementation complete for the current internal automation scope · Hosted activation remains intentionally blocked**
 
-The worker is not active merely because its code is merged. It requires the supporting migration, Edge Function deployment, a server-side secret, and a deliberate invocation schedule. Browser clients never receive the service-role key.
+- [x] Merge the workspace-scoped automation rules, private event outbox, execution ledger, and database triggers (PR #29).
+- [x] Merge the trusted Edge Function worker with atomic claims, leases, bounded retries, validation, and idempotent internal actions (PR #30).
+- [x] Merge the Automation Center UI for owner/admin rule management and workspace run history (PR #31).
+- [x] Verify post-merge CI and GitHub Pages deployment for the Automation Center.
+- [x] Merge the local-first validation runbook and hosted-staging safety gate (PR #32).
+- [x] Pass post-merge build, reliability tests, lint, and Deno type-check on commit `c3924758`.
+- [ ] Confirm a separate staging Supabase project and its project reference.
+- [ ] Obtain explicit authorization before applying reviewed migrations to hosted staging.
+- [ ] Deploy the worker and configure a staging-only secret after staging authorization.
+- [ ] Complete manual end-to-end validation with synthetic identities and records.
+- [ ] Consider scheduling only after manual staging validation passes.
+
+No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed. The internal automation implementation is not active in a hosted environment.
