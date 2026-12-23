@@ -33,6 +33,7 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
   const [actionOwner, setActionOwner] = useState('Automation');
   const [actionPriority, setActionPriority] = useState('medium');
   const [actionSeverity, setActionSeverity] = useState('medium');
+  const [isEnabled, setIsEnabled] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -42,12 +43,12 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
 
   function resetForm() {
     setEditingId(undefined); setName(''); setDescription(''); setTrigger('task.status_changed'); setConditionField(''); setConditionValue('');
-    setActionType('create_task'); setActionTitle(''); setActionDescription(''); setActionOwner('Automation'); setActionPriority('medium'); setActionSeverity('medium');
+    setActionType('create_task'); setActionTitle(''); setActionDescription(''); setActionOwner('Automation'); setActionPriority('medium'); setActionSeverity('medium'); setIsEnabled(true);
   }
   function editRule(rule: AutomationRule) {
     const action = rule.actions[0] ?? {};
     const condition = Object.entries(rule.conditions)[0] ?? ['', ''];
-    setEditingId(rule.id); setName(rule.name); setDescription(rule.description); setTrigger(rule.trigger_type);
+    setEditingId(rule.id); setName(rule.name); setDescription(rule.description); setTrigger(rule.trigger_type); setIsEnabled(rule.enabled);
     setConditionField(condition[0]); setConditionValue(String(condition[1] ?? ''));
     setActionType(action.type === 'create_exception' ? 'create_exception' : 'create_task');
     setActionTitle(String(action.title ?? '')); setActionDescription(String(action.description ?? '')); setActionOwner(String(action.owner ?? 'Automation'));
@@ -63,7 +64,7 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
       else action.severity = actionSeverity;
       const conditions: Record<string, unknown> = {};
       if (conditionField && conditionValue.trim()) conditions[conditionField] = conditionValue.trim();
-      await onSave({ name: name.trim(), description: description.trim(), trigger_type: trigger, conditions, actions: [action], enabled: true }, editingId);
+      await onSave({ name: name.trim(), description: description.trim(), trigger_type: trigger, conditions, actions: [action], enabled: isEnabled }, editingId);
       setNotice(editingId ? 'Automation rule updated.' : 'Automation rule created.'); resetForm();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save the automation rule.'); }
     finally { setBusy(false); }
