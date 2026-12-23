@@ -101,6 +101,20 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 5 — Workflow automation
 
+**Status: Rule foundation, trusted worker, and Automation Center UI implemented and merged · Hosted activation pending**
+
+- [x] Define workspace-scoped triggers, exact-match conditions, and allowlisted actions.
+- [x] Capture task, exception, and account-health events in a private transactional outbox.
+- [x] Add a trusted worker with atomic claims, expiring leases, bounded retries, and idempotent action receipts.
+- [x] Support internal task and exception creation actions with strict validation.
+- [x] Add an Automation Center for owner/admin rule management and workspace-member run history.
+- [x] Add enable/pause, edit, and delete controls for rules.
+- [ ] Apply automation migrations to hosted Supabase after separate explicit authorization.
+- [ ] Deploy the Edge Function, configure its server-side secret, and set a trusted invocation schedule.
+- [ ] Validate trigger-to-action behavior, workspace isolation, and failure recovery in hosted test workspaces.
+- [ ] Add deeper end-to-end coverage for all trigger types and worker failure scenarios.
+- [ ] Consider external integrations only after the internal automation lifecycle is validated.
+
 **Status: Future direction**
 
 - [ ] Define explicit triggers, conditions, and actions.
