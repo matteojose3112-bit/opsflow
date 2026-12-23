@@ -34,7 +34,7 @@ Action schemas reject unknown fields, unsupported enum values, invalid lengths, 
 ## Reliability model
 
 - Claim events atomically with `FOR UPDATE SKIP LOCKED`, a bounded batch size, and a time-limited lease.
-- Recover stale leases after worker crashes.
+- Recover stale leases after worker crashes. Every claim rotates a private lease token; action, completion, and failure RPCs verify that token, so an expired worker cannot mutate an event after it has been reclaimed.
 - Use a stable run key for each event/rule pair.
 - Use a stable action key for each event/rule/action position.
 - Commit an action and its receipt together; a retry returns the stored result rather than creating another record.
@@ -56,7 +56,7 @@ Action schemas reject unknown fields, unsupported enum values, invalid lengths, 
 
 The worker and its supporting migration are repository code until separately deployed. Before running it:
 
-1. Apply `202612230002_automation_worker.sql` after the automation foundation migration, using the approved Supabase migration process.
+1. Apply `202612230002_automation_worker.sql` and `202612230003_automation_lease_ownership.sql` after the automation foundation migration, using the approved Supabase migration process.
 2. Deploy the Edge Function with `supabase functions deploy automation-worker`.
 3. Set a high-entropy `AUTOMATION_WORKER_SECRET` using Supabase function secrets.
 4. Invoke it only from a trusted scheduler or operator using POST and the `x-automation-worker-secret` header.
