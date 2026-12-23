@@ -101,7 +101,7 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 5 — Workflow automation
 
-**Status: Internal automation implementation and lease-ownership hardening merged to `main` · CI/build and Pages checks passed on prior commits · Latest database regression rerun pending · Hosted activation and validation pending**
+**Status: Internal automation implementation and lease-ownership hardening merged to `main` · CI, database regression tests, and GitHub Pages deployment passing · Hosted activation and validation pending**
 
 - [x] Define workspace-scoped triggers, exact-match conditions, and allowlisted actions.
 - [x] Capture task, exception, and account-health events in a private transactional outbox.
@@ -117,13 +117,11 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Add deeper end-to-end coverage for all trigger types and worker failure scenarios.
 - [ ] Consider external integrations only after the internal automation lifecycle is validated.
 
-**Status: Future direction**
+**Longer-term expansion (outside the current internal automation release)**
 
-- [ ] Define explicit triggers, conditions, and actions.
-- [ ] Automate repetitive operational follow-ups.
-- [ ] Add exception alerts and escalation rules.
-- [ ] Explore Power Automate and Python-based automation.
-- [ ] Add safeguards, auditability, idempotency, and human review where appropriate.
+- [ ] Add richer multi-condition rule builders and additional event types.
+- [ ] Add scheduled triggers and operational alert/escalation actions after reliability review.
+- [ ] Explore external workflow integrations only after hosted staging validation.
 
 ## Phase 6 — Business intelligence
 
@@ -208,7 +206,7 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Fixed stale-worker lease ownership with per-claim tokens and row locking during action execution.
 - [x] Prevented rule edits from silently discarding additional existing actions in the Automation Center.
 - [x] Updated the automation architecture, validation runbook, and changelog.
-- [ ] Complete the latest disposable local Supabase pgTAP run after the lease-fencing regression-test correction.
+- [x] Complete the disposable local Supabase pgTAP regression run after the lease-fencing test correction (14 assertions passed in CI run `51432224435`).
 - [ ] Keep the separate staging-project confirmation, explicit hosted migration authorization, worker deployment, secret setup, and manual staging validation as gated tasks.
 
 No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
