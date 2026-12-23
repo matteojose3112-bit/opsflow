@@ -1,5 +1,20 @@
 # Changelog
 
+## 2026-12-23 — Internal workflow automation (merged to main)
+
+### Added
+- Merged workspace-scoped automation rules, a private transactional event outbox, and execution history for task status, exception, and account-health events (PR #29).
+- Merged the authenticated Supabase Edge Function worker with atomic claims, expiring leases, per-claim lease-token fencing, stale-worker rejection, bounded retries, and idempotent internal actions to create tasks or exceptions (PR #30).
+- Merged the Automation Center for owner/admin rule management and workspace-member run history (PR #31).
+- Merged the local-first validation runbook, including security, idempotency, recovery, and hosted-staging gates (PR #32).
+- Added pgTAP coverage for worker lease rotation and stale-worker rejection; the database workflow passed 84 assertions on the tested lease-hardening commit.
+
+### Status and validation boundary
+- Current main CI and GitHub Pages deployment checks pass.
+- The automation migrations have not been applied to hosted Supabase. The Edge Function is not deployed to a hosted project; no worker secret or scheduler is configured.
+- No hosted database, production data, or credentials were changed. The internal automation implementation is repository-complete for its current scope, but it is not active in production.
+
+
 ## Automation lease ownership hardening — 2026-12-23
 
 - Added a unique lease token to each claimed automation event and rotate it whenever an expired event is reclaimed.
@@ -148,50 +163,6 @@ OpsFlow is a practical learning project focused on business operations, structur
 - The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
 - The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
-
-
-## Unreleased — Automation database foundation
-
-### Added
-- Added workspace-scoped deterministic automation rules with explicit trigger types, JSON conditions, and bounded action arrays.
-- Added a private transactional event outbox for task status changes, exception creation/status changes, and account health changes.
-- Added workspace-scoped automation execution-history records with status, attempts, results, and error details.
-- Restricted rule management to workspace owners/admins and reserved event processing and run writes for a trusted server-side worker.
-- Added pgTAP coverage for rule validation, role boundaries, and transactional task-event capture.
-
-### Status and validation boundary
-- Implemented on `feat/automation-foundation`; not merged to `main`.
-- The automation worker, action execution, UI, retry processing, and end-to-end tests are not implemented yet.
-- The new migration has not been applied to hosted Supabase. No hosted database or production data was changed.
-
-
-## Unreleased — Trusted automation worker
-
-### Added
-- Added a Supabase Edge Function that authenticates with a dedicated server-side worker secret.
-- Added atomic event claiming, expiring leases, stale-lease recovery, bounded retries, and terminal failure handling.
-- Added strict event-condition and action-payload validation for the first internal actions: create task and create exception.
-- Added transactional idempotency receipts so retrying an action cannot create duplicate domain records.
-- Added pgTAP and Node regression coverage for worker claims, action idempotency, and validation.
-
-### Status and validation boundary
-- Implementation is on `feat/automation-worker`; it is not merged to `main` yet.
-- CI and disposable local Supabase tests must pass before merge.
-- The migration has not been applied to hosted Supabase. No hosted database, production data, or credentials were changed.
-
-
-## Unreleased — Automation Center
-
-### Added
-- Added a workspace Automation Center with rule creation, editing, pause/enable, and deletion for owners/admins.
-- Added trigger selection for task status changes, exception creation/status changes, and account health changes.
-- Added optional exact-match conditions and validated internal actions to create tasks or operational exceptions.
-- Added workspace-scoped rule loading and recent execution history for workspace members.
-- Added responsive automation rules, editor, and execution-history layouts with loading, empty, and error states.
-
-### Boundaries
-- The UI does not execute automations in the browser.
-- Hosted automation migrations have not been applied. The Edge Function, server-side secret, and scheduler are not deployed/configured; no hosted database or production data was changed.
 
 
 ## 2026-12-23 — Automation validation documentation
