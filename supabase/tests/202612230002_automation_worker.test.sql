@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(9);
+select extensions.plan(12);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -61,10 +61,43 @@ select extensions.is(
   1,
   'claim increments the attempt counter'
 );
+select set_config('test.old_lease_token', (
+  select lease_token::text from public.automation_events
+  where id = current_setting('test.worker_event_id')::uuid
+), true);
+update public.automation_events
+set locked_at = now() - interval '5 minutes'
+where id = current_setting('test.worker_event_id')::uuid;
+select extensions.is(
+  (select count(*)::integer from public.claim_automation_events(5, 120, 5)),
+  1,
+  'worker can reclaim an expired lease'
+);
+select extensions isnt(
+  (select lease_token::text from public.automation_events
+   where id = current_setting('test.worker_event_id')::uuid),
+  current_setting('test.old_lease_token'),
+  'reclaim rotates the lease ownership token'
+);
+select extensions.throws_ok(
+  $select public.execute_automation_action(
+    '71000000-0000-4000-8000-000000000001',
+    current_setting('test.worker_event_id')::uuid,
+    current_setting('test.old_lease_token')::uuid,
+    current_setting('test.worker_rule_id')::uuid,
+    0,
+    '{"type":"create_task","title":"Stale worker action"}'::jsonb
+  )$,
+  '22023',
+  'Automation event lease was lost.',
+  'stale worker cannot execute an action after lease recovery'
+);
+
 select extensions.lives_ok(
   $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
+    (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Automation follow-up"}'::jsonb
@@ -91,7 +124,8 @@ select extensions.is(
 select extensions.is(
   public.complete_automation_event(
     '71000000-0000-4000-8000-000000000001',
-    current_setting('test.worker_event_id')::uuid
+    current_setting('test.worker_event_id')::uuid,
+    (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid)
   ),
   true,
   'trusted worker can complete a claimed event'
