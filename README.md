@@ -127,3 +127,10 @@ The latest recorded GitHub Pages deployment completed successfully on 2026-12-13
 - The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
 - The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
+
+
+## Automation foundation — in progress
+
+The automation foundation is being developed on `feat/automation-foundation`. The first database milestone introduces workspace-scoped deterministic rule definitions, a private transactional event outbox, and execution-history records. PostgreSQL triggers capture task status changes, exception creation/status changes, and account health changes in the same transaction as the underlying record update.
+
+**This is not an active automation engine yet.** A trusted server-side worker, condition/action validation, retries, and an automation management interface are subsequent milestones. The migration has not been applied to hosted Supabase. See [docs/automation.md](./docs/automation.md) for the architecture and rollout boundary.
