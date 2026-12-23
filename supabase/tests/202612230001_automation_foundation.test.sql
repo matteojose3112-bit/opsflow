@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(14);
+select extensions.plan(16);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -58,9 +58,13 @@ select extensions.throws_ok(
     values ('60000000-0000-4000-8000-000000000001', 'Member rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$$,
   '42501', null, 'members cannot create automation rules'
 );
-select extensions.throws_ok(
-  $$update public.automation_rules set enabled = false where name = 'Escalate blocked work'$$,
-  '42501', null, 'members cannot edit automation rules'
+select extensions.lives_ok(
+  $update public.automation_rules set enabled = false where name = 'Escalate blocked work'$,
+  'member update is safely filtered by row-level security'
+);
+select extensions.is(
+  (select enabled from public.automation_rules where name = 'Escalate blocked work'),
+  true, 'members cannot change automation rules'
 );
 select extensions.throws_ok(
   $$select count(*) from public.automation_events$$,
@@ -77,6 +81,7 @@ select extensions.lives_ok(
     where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-task'$$,
   'task status updates remain available to workspace editors'
 );
+reset role;
 select extensions.is(
   (select count(*)::integer from public.automation_events where event_type = 'task.status_changed' and entity_id = 'automation-task'),
   1, 'task status changes enqueue one transactional event'
@@ -86,16 +91,22 @@ select extensions.is(
   'blocked', 'task event records the new status'
 );
 
+set local role authenticated;
 select set_config('request.jwt.claim.sub', '50000000-0000-4000-8000-000000000004', true);
 select extensions.throws_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, actions)
     values ('60000000-0000-4000-8000-000000000001', 'Viewer rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$$,
   '42501', null, 'viewers cannot create automation rules'
 );
-select extensions.throws_ok(
-  $$update public.accounts set health = 'critical'
-    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-account'$$,
-  '42501', null, 'viewers cannot change account health'
+select extensions.lives_ok(
+  $update public.accounts set health = 'critical'
+    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-account'$,
+  'viewer account update is safely filtered by row-level security'
+);
+reset role;
+select extensions.is(
+  (select health from public.accounts where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-account'),
+  'healthy', 'viewers cannot change account health'
 );
 
 select * from extensions.finish();
