@@ -36,18 +36,18 @@ select set_config('request.jwt.claim.sub', '50000000-0000-4000-8000-000000000001
 select extensions.lives_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, conditions, actions, created_by)
     values ('60000000-0000-4000-8000-000000000001', 'Escalate blocked work', 'task.status_changed',
-      '{"new_status":"blocked"}'::jsonb, '[{"type":"create_task"}]'::jsonb, '50000000-0000-4000-8000-000000000001')$$$,
+      '{"new_status":"blocked"}'::jsonb, '[{"type":"create_task"}]'::jsonb, '50000000-0000-4000-8000-000000000001')$,
   'owner can create a workspace automation rule'
 );
 select extensions.is((select count(*)::integer from public.automation_rules), 1, 'owner can read automation rules');
 select extensions.throws_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, actions)
-    values ('60000000-0000-4000-8000-000000000001', 'Invalid trigger', 'task.created', '[{"type":"create_task"}]'::jsonb)$$$,
+    values ('60000000-0000-4000-8000-000000000001', 'Invalid trigger', 'task.created', '[{"type":"create_task"}]'::jsonb)$,
   '23514', null, 'unsupported trigger types are rejected'
 );
 select extensions.throws_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, actions)
-    values ('60000000-0000-4000-8000-000000000001', 'No actions', 'task.status_changed', '[]'::jsonb)$$$,
+    values ('60000000-0000-4000-8000-000000000001', 'No actions', 'task.status_changed', '[]'::jsonb)$,
   '23514', null, 'rules require at least one action'
 );
 
@@ -55,7 +55,7 @@ select set_config('request.jwt.claim.sub', '50000000-0000-4000-8000-000000000003
 select extensions.is((select count(*)::integer from public.automation_rules), 1, 'members can read workspace automation rules');
 select extensions.throws_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, actions)
-    values ('60000000-0000-4000-8000-000000000001', 'Member rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$$$,
+    values ('60000000-0000-4000-8000-000000000001', 'Member rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$,
   '42501', null, 'members cannot create automation rules'
 );
 select extensions.lives_ok(
@@ -67,18 +67,18 @@ select extensions.is(
   true, 'members cannot change automation rules'
 );
 select extensions.throws_ok(
-  $$select count(*) from public.automation_events$$$,
+  $$select count(*) from public.automation_events$,
   '42501', null, 'members cannot read the private event outbox'
 );
 select extensions.throws_ok(
   $$insert into public.automation_runs (workspace_id, status)
-    values ('60000000-0000-4000-8000-000000000001', 'queued')$$$,
+    values ('60000000-0000-4000-8000-000000000001', 'queued')$,
   '42501', null, 'members cannot create execution records'
 );
 
 select extensions.lives_ok(
   $update public.tasks set status = 'blocked'
-    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-task'$$$,
+    where workspace_id = '60000000-0000-4000-8000-000000000001' and id = 'automation-task'$,
   'task status updates remain available to workspace editors'
 );
 reset role;
@@ -95,7 +95,7 @@ set local role authenticated;
 select set_config('request.jwt.claim.sub', '50000000-0000-4000-8000-000000000004', true);
 select extensions.throws_ok(
   $$insert into public.automation_rules (workspace_id, name, trigger_type, actions)
-    values ('60000000-0000-4000-8000-000000000001', 'Viewer rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$$$,
+    values ('60000000-0000-4000-8000-000000000001', 'Viewer rule', 'task.status_changed', '[{"type":"create_task"}]'::jsonb)$,
   '42501', null, 'viewers cannot create automation rules'
 );
 select extensions.lives_ok(
