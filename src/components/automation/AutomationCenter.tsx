@@ -64,7 +64,8 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
       else action.severity = actionSeverity;
       const conditions: Record<string, unknown> = {};
       if (conditionField && conditionValue.trim()) conditions[conditionField] = conditionValue.trim();
-      await onSave({ name: name.trim(), description: description.trim(), trigger_type: trigger, conditions, actions: [action], enabled: isEnabled }, editingId);
+      const existingActions = editingId ? rules.find((rule) => rule.id === editingId)?.actions ?? [] : [];
+      await onSave({ name: name.trim(), description: description.trim(), trigger_type: trigger, conditions, actions: [action, ...existingActions.slice(1)], enabled: isEnabled }, editingId);
       setNotice(editingId ? 'Automation rule updated.' : 'Automation rule created.'); resetForm();
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save the automation rule.'); }
     finally { setBusy(false); }
@@ -100,7 +101,7 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
         {!canManage && <p className="automation-permission">Only workspace owners and admins can create or change automation rules.</p>}
       </article>
       {canManage && <article className="panel automation-editor" id="automation-editor">
-        <div className="panel-heading"><div><h3>{editingId ? 'Edit rule' : 'New automation rule'}</h3><p>One trigger, optional condition, and one approved action.</p></div>{editingId && <button className="text-button" type="button" onClick={resetForm}>Cancel</button>}</div>
+        <div className="panel-heading"><div><h3>{editingId ? 'Edit rule' : 'New automation rule'}</h3><p>One trigger, an optional condition, and an approved action.</p>{editingId && (rules.find((rule) => rule.id === editingId)?.actions.length ?? 0) > 1 && <p className="automation-footnote">The first action is editable here; additional actions are preserved when you save.</p>}</div>{editingId && <button className="text-button" type="button" onClick={resetForm}>Cancel</button>}</div>
         <form onSubmit={submit} className="automation-form">
           <label>Rule name<input value={name} onChange={event => setName(event.target.value)} maxLength={120} required placeholder="Escalate blocked tasks" /></label>
           <label>Description <span className="field-optional">Optional</span><input value={description} onChange={event => setDescription(event.target.value)} maxLength={500} placeholder="Explain when this rule should run" /></label>
