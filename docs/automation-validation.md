@@ -33,6 +33,7 @@ The local database test command applies the repository migrations to the disposa
 3. `202611250001_workspace_accounts.sql`
 4. `202612230001_automation_foundation.sql`
 5. `202612230002_automation_worker.sql`
+6. `202612230003_automation_lease_ownership.sql`
 
 Confirm that all database tests pass. If a migration or test fails, stop here and fix it before deploying any function.
 
@@ -96,6 +97,7 @@ Run these checks against the local function and disposable database:
 - A condition mismatch creates a skipped run and no domain action.
 - An invalid or unsupported action fails safely and does not create a domain record.
 - Repeating an action with the same event/rule/action identity does not create a duplicate.
+- Force an event lease to expire, reclaim it, and confirm the prior worker token cannot execute actions, complete, or fail the event.
 - A failed attempt is rescheduled with a bounded delay; exhausted attempts become terminal.
 - An automation-created exception does not recursively emit another `exception.created` event.
 
