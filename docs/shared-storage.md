@@ -34,10 +34,17 @@ The migrations in `supabase/migrations/` are additive and are intended to be app
 1. `202610180001_shared_workspace.sql` — workspaces, memberships, tasks, operational exceptions, and baseline RLS policies.
 2. `202611170001_secure_workspace_ownership.sql` — restricts generic ownership and membership mutations and adds the owner-only `transfer_workspace_ownership(target_workspace_id, new_owner_id)` function.
 3. `202611250001_workspace_accounts.sql` — adds workspace-scoped accounts, role-aware RLS, and composite workspace/account foreign keys for tasks and exceptions.
+4. `202612230001_automation_foundation.sql` — on `feat/automation-foundation` only; adds workspace-scoped automation rules, a private event outbox, execution-history records, and transactional event capture. It is not merged or applied to hosted Supabase.
 
 Workspace roles are `owner`, `admin`, `member`, and `viewer`. The database policies—not interface controls—are the security boundary. The interface also hides or disables operations that the current role cannot perform, but direct API requests must be tested independently.
 
 The account migration preserves existing task/exception account references by adding its composite foreign keys as `NOT VALID`. PostgreSQL still enforces those constraints for new and changed references. The account table permits workspace members to read, editors to create/update, and owners/admins to delete. Viewers remain read-only.
+
+## Automation execution boundary
+
+The initial automation schema is being developed on `feat/automation-foundation`. It records compact events when task status changes, exceptions are created or change status, and account health changes. Automation rules are configurable only by workspace owners/admins. The event outbox is not readable or writable by authenticated browser users; execution-history writes are also reserved for a trusted server-side worker.
+
+No worker, rule evaluator, action executor, scheduler, or external integration is implemented yet. The schema and triggers alone do not execute automations. The next milestone is a server-side worker with atomic event claiming, idempotency, bounded retries, and a strict internal-action allowlist. Keep the new migration off hosted Supabase until it has passed disposable local tests and receives separate explicit authorization for hosted rollout.
 
 ## Local development
 

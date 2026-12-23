@@ -138,3 +138,18 @@ OpsFlow is a practical learning project focused on business operations, structur
 - The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
 - The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
 - No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
+
+
+## Unreleased — Automation database foundation
+
+### Added
+- Added workspace-scoped deterministic automation rules with explicit trigger types, JSON conditions, and bounded action arrays.
+- Added a private transactional event outbox for task status changes, exception creation/status changes, and account health changes.
+- Added workspace-scoped automation execution-history records with status, attempts, results, and error details.
+- Restricted rule management to workspace owners/admins and reserved event processing and run writes for a trusted server-side worker.
+- Added pgTAP coverage for rule validation, role boundaries, and transactional task-event capture.
+
+### Status and validation boundary
+- Implemented on `feat/automation-foundation`; not merged to `main`.
+- The automation worker, action execution, UI, retry processing, and end-to-end tests are not implemented yet.
+- The new migration has not been applied to hosted Supabase. No hosted database or production data was changed.
