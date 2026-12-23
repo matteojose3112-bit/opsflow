@@ -4,7 +4,7 @@ type Trigger = 'task.status_changed' | 'exception.created' | 'exception.status_c
 type ActionType = 'create_task' | 'create_exception';
 export type AutomationRule = { id: string; name: string; description: string; trigger_type: Trigger; conditions: Record<string, unknown>; actions: Record<string, unknown>[]; enabled: boolean; created_at: string; updated_at: string };
 export type AutomationRun = { id: string; rule_id: string | null; status: string; attempt_count: number; error_message: string | null; result: Record<string, unknown>; created_at: string; finished_at: string | null };
-type Props = { rules: AutomationRule[]; runs: AutomationRun[]; canManage: boolean; loading: boolean; loadError: string; onSave: (input: Omit<Rule, 'id' | 'created_at' | 'updated_at'>, id?: string) => Promise<void>; onDelete: (id: string) => Promise<void>; onRefresh: () => void };
+type Props = { rules: AutomationRule[]; runs: AutomationRun[]; canManage: boolean; loading: boolean; loadError: string; onSave: (input: Omit<AutomationRule, 'id' | 'created_at' | 'updated_at'>, id?: string) => Promise<void>; onDelete: (id: string) => Promise<void>; onRefresh: () => void };
 
 const triggerLabels: Record<Trigger, string> = {
   'task.status_changed': 'Task status changes',
@@ -68,13 +68,13 @@ export default function AutomationCenter({ rules, runs, canManage, loading, load
     } catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not save the automation rule.'); }
     finally { setBusy(false); }
   }
-  async function toggle(rule: Rule) {
+  async function toggle(rule: AutomationRule) {
     setBusy(true); setError(''); setNotice('');
     try { await onSave({ name: rule.name, description: rule.description, trigger_type: rule.trigger_type, conditions: rule.conditions, actions: rule.actions, enabled: !rule.enabled }, rule.id); setNotice(rule.enabled ? 'Rule paused.' : 'Rule enabled.'); }
     catch (cause) { setError(cause instanceof Error ? cause.message : 'Could not update the rule.'); }
     finally { setBusy(false); }
   }
-  async function remove(rule: Rule) {
+  async function remove(rule: AutomationRule) {
     if (!window.confirm('Delete the automation rule "' + rule.name + '"? Existing run history will remain.')) return;
     setBusy(true); setError(''); setNotice('');
     try { await onDelete(rule.id); if (editingId === rule.id) resetForm(); setNotice('Rule deleted.'); }
