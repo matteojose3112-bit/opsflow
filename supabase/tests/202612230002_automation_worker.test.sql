@@ -73,7 +73,7 @@ select extensions.is(
   1,
   'worker can reclaim an expired lease'
 );
-select extensions isnt(
+select extensions.isnt(
   (select lease_token::text from public.automation_events
    where id = current_setting('test.worker_event_id')::uuid),
   current_setting('test.old_lease_token'),
