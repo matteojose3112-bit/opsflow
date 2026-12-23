@@ -198,9 +198,17 @@ begin
     raise exception 'Unsupported automation action.' using errcode = '22023';
   end if;
 
-  if jsonb_typeof(p_action->'title') <> 'string'
+  if not (p_action ? 'title') or jsonb_typeof(p_action->'title') <> 'string'
      or length(trim(p_action->>'title')) < 1 or length(p_action->>'title') > 240 then
     raise exception 'Invalid action title.' using errcode = '22023';
+  end if;
+  if (p_action ? 'description' and jsonb_typeof(p_action->'description') <> 'string')
+     or (p_action ? 'owner' and jsonb_typeof(p_action->'owner') <> 'string') then
+    raise exception 'Action description and owner must be strings.' using errcode = '22023';
+  end if;
+  if action_type = 'create_exception' and p_action ? 'task_id'
+     and jsonb_typeof(p_action->'task_id') <> 'string' then
+    raise exception 'Exception task_id must be a string.' using errcode = '22023';
   end if;
   action_title := trim(p_action->>'title');
   action_description := coalesce(p_action->>'description', '');
