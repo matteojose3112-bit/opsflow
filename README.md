@@ -4,6 +4,22 @@
 
 OpsFlow is a multi-workspace operations dashboard for turning day-to-day business activity into clear priorities. It brings task ownership, deadlines, operational exceptions, account context, and performance indicators into one interface.
 
+## Project overview
+
+**Problem:** Growing teams often manage tasks, operational exceptions, ownership, and account context across disconnected tools, making it harder to see what needs attention and who is responsible.
+
+**Solution:** OpsFlow brings operational tasks, exceptions, workspace membership, account context, and internal workflow automation into a workspace-oriented dashboard. Shared task and exception operations use Supabase authentication and row-level security.
+
+**Who benefits:** Small-business operators, operations managers, team leads, and service teams that need clearer task ownership, exception triage, and repeatable internal processes.
+
+**Key features:** Task and exception management; priorities and due dates; workspace switching; role-aware access; Supabase-backed records; account-management workflows; internal automation rules and execution history; trusted worker foundation.
+
+**Technologies:** React, TypeScript, Vite, Supabase Auth, PostgreSQL, row-level security, GitHub Actions, and GitHub Pages.
+
+**Screenshots:** [Open the live application](https://matteojose3112-bit.github.io/opsflow/). Dedicated screenshots are not yet committed; capture the dashboard, task/exception workflow, and Automation Center using synthetic data. Hosted Supabase activation and multi-identity validation remain outstanding, so screenshots must not imply those checks have passed.
+
+
+
 **Live app:** [Open OpsFlow](https://matteojose3112-bit.github.io/opsflow/)  
 **Project approach:** Learn → Build → Test → Understand → Improve → Repeat
 
