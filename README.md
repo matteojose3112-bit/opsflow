@@ -126,6 +126,11 @@ Read [docs/shared-storage.md](./docs/shared-storage.md) before configuring Supab
 
 Hosted Supabase changes require separate explicit authorization. CI database tests use a disposable local Supabase stack.
 
+## Business case study
+
+Read the [OpsFlow business case study](docs/CASE_STUDY.md) for the business scenario, workflows, implementation, verification boundaries, and limitations.
+
+
 ## Project history
 
 See [ROADMAP.md](./ROADMAP.md) for implemented scope and upcoming work, and [CHANGELOG.md](./CHANGELOG.md) for release history.
