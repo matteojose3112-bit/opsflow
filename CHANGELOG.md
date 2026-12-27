@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-27 — Supabase session refresh coordination
+
+### Reliability
+- Coalesce concurrent in-tab refresh attempts that use the same rotating Supabase refresh token.
+- Persist refreshed credentials only while the initiating session remains active, avoiding local session restoration after sign-out.
+- Add regression tests for concurrent requests, non-expiring sessions, and retry after a transient refresh failure.
+- This safeguard is scoped to one browser tab; cross-tab coordination and the localStorage token threat model remain separate concerns.
+
+
 ## 2026-12-23 — Internal workflow automation (merged to main)
 
 ### Added
