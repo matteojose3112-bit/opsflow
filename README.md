@@ -33,7 +33,13 @@ OpsFlow explores a practical business-systems problem: teams often spread tasks,
 
 ### Screenshots
 
-Screenshots of the live dashboard and key workflows are being prepared for this section. They will be added under `docs/screenshots/` once the image files are committed to the repository.
+The following screenshots show the OpsFlow interface. Open the [screenshots folder](./docs/screenshots/) to view the image files individually.
+
+![OpsFlow application screenshot 1](docs/screenshots/opsflow%201.png)
+
+![OpsFlow application screenshot 2](docs/screenshots/opsflow%202.png)
+
+![OpsFlow application screenshot 3](docs/screenshots/opsflow%203.png)
 
 ## Technology
 
