@@ -1,5 +1,25 @@
 # Changelog
 
+## 2026-12-27 — Hosted workspace setup and documentation refresh
+
+### Added / configured
+- Applied the initial three workspace, ownership-security, and workspace-account migrations to the confirmed OpsFlow hosted Supabase project.
+- Created the initial `OpsFlow Workspace` and assigned the signed-in account the `owner` role in `workspace_members`.
+- Confirmed that the deployed GitHub Pages application accepts sign-in and loads the dashboard after workspace assignment.
+
+### Documentation
+- Replaced outdated README statements that said the initial account schema and workspace setup were still unapplied.
+- Updated the roadmap to distinguish completed hosted setup from remaining multi-identity authorization and security validation.
+- Documented that KPI and recent-activity panels remain illustrative sample data.
+
+### Remaining boundaries
+- The three applied migrations do not include the automation migrations.
+- Automation migrations remain unapplied to hosted Supabase; the Edge Function worker, worker secret, and scheduler are not deployed/configured.
+- Multi-user workspace isolation, role-boundary, account CRUD, and session-security checks remain outstanding.
+- No real customer or sensitive business data should be entered into the portfolio demo.
+
+---
+
 ## 2026-12-27 — Supabase session refresh coordination
 
 ### Reliability
