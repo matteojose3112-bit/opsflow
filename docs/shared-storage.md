@@ -104,6 +104,8 @@ The application stores access and refresh tokens in browser `localStorage`. This
 
 The app refreshes an expiring session when making authenticated requests and clears local session state on sign-out. This does not replace a full review of token revocation, compromised-session response, password recovery, and email-confirmation settings.
 
+Within a browser tab, concurrent requests that encounter the same expiring refresh token share one in-flight refresh operation. This avoids competing refresh-token rotations during parallel workspace and automation requests. A completed refresh is persisted only while the same session is still present, so a delayed refresh does not restore local session state after sign-out. This is a per-tab safeguard; it does not coordinate separate tabs or replace the broader localStorage threat-model review.
+
 ## Validation checklist
 
 ### Implemented in the repository
