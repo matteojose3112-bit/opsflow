@@ -210,3 +210,13 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [ ] Keep the separate staging-project confirmation, explicit hosted migration authorization, worker deployment, secret setup, and manual staging validation as gated tasks.
 
 No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
+
+
+## Maintenance review — 2026-12-27 (session refresh reliability)
+
+- [x] Coalesce concurrent in-tab Supabase refresh requests that share a rotating refresh token.
+- [x] Prevent a delayed refresh from restoring locally persisted session state after sign-out.
+- [x] Add regression coverage for concurrent refreshes, active sessions, and retry after failure.
+- [ ] Keep cross-tab refresh coordination and the browser localStorage token threat model as separate security-review items.
+
+No hosted Supabase project, schema, user data, or credentials were accessed or changed.
