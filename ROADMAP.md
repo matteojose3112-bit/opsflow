@@ -8,9 +8,9 @@ Progress is marked complete only when the implementation exists. External valida
 
 ---
 
-## Current milestone — Hosted account-management activation and validation
+## Current milestone — Hosted account setup and multi-identity validation
 
-**Status: Schema, RLS, account reads, and CRUD controls merged to `main` and deployed · CI and 54 database assertions passed · Hosted Supabase migration and validation pending**
+**Status: Initial hosted workspace/account migrations applied · Owner workspace created · Sign-in and dashboard smoke-tested · Multi-identity validation pending**
 
 - [x] Review existing account/task domain types and sample-data dependencies.
 - [x] Define the workspace-scoped accounts table, timestamps, constraints, and indexes.
@@ -26,8 +26,11 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Add audit-friendly activity history for account changes.
 - [x] Merge the reviewed account-management implementation to `main` (PR #15).
 - [x] Deploy the merged application code through GitHub Pages.
-- [ ] Obtain separate explicit approval before applying the account migration to hosted Supabase.
+- [x] Apply the initial three workspace/security/account migrations to the confirmed OpsFlow hosted Supabase project.
 - [ ] Validate account reads/writes and role boundaries with distinct hosted test identities.
+- [x] Create the initial OpsFlow workspace and assign the signed-in account the `owner` role.
+- [x] Sign in to the deployed application and confirm the dashboard loads.
+- [ ] Validate workspace isolation and role boundaries with separate hosted test identities.
 
 ## Completed milestone — Multi-workspace access controls
 
@@ -220,3 +223,18 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [ ] Keep cross-tab refresh coordination and the browser localStorage token threat model as separate security-review items.
 
 No hosted Supabase project, schema, user data, or credentials were accessed or changed.
+
+
+## Hosted setup review — 2026-12-27
+
+- [x] Apply `202610180001_shared_workspace.sql` to the confirmed OpsFlow hosted project.
+- [x] Apply `202611170001_secure_workspace_ownership.sql` to the confirmed OpsFlow hosted project.
+- [x] Apply `202611250001_workspace_accounts.sql` to the confirmed OpsFlow hosted project.
+- [x] Create the initial `OpsFlow Workspace` and add the signed-in user as its `owner`.
+- [x] Confirm successful sign-in and dashboard loading in the deployed GitHub Pages application.
+- [ ] Validate account CRUD and role permissions with separate hosted test identities.
+- [ ] Validate cross-workspace isolation, viewer restrictions, and anonymous access denial against the hosted project.
+- [ ] Complete the browser session-token security review and broader authentication/recovery checks.
+- [ ] Capture and commit portfolio screenshots under `docs/screenshots/`.
+
+The automation migrations remain unapplied to the hosted project. The Edge Function worker, worker secret, and scheduler remain undeployed/unconfigured. KPI and recent-activity sample data must not be presented as live reporting.
