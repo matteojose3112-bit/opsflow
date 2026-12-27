@@ -5,6 +5,7 @@ import type { Account, OperationalException, Task, TaskStatus } from './types';
 import './AuthApp.css';
 import { confirmSingleUpdatedRow } from './lib/mutationResponse.js';
 import { loadSession, saveSession, type Session } from './lib/sessionStorage.js';
+import { createSessionRefresher } from './lib/sessionRefresh.js';
 
 const supabaseUrl = import.meta.env.VITE_SUPABASE_URL as string | undefined;
 const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY as string | undefined;
@@ -30,6 +31,11 @@ async function authRequest(path: string, body: unknown): Promise<Session> {
   if (!response.ok) throw new Error(getError(payload, 'Authentication request failed.'));
   return payload as Session;
 }
+
+const refreshSupabaseSession = createSessionRefresher({
+  refreshToken: (refreshToken: string) =>
+    authRequest('token?grant_type=refresh_token', { refresh_token: refreshToken }),
+});
 
 async function request<T>(session: Session, path: string, options: RequestInit = {}): Promise<T> {
   const headers = new Headers(options.headers);
@@ -97,10 +103,17 @@ export default function AuthApp() {
   }, [session]);
 
   const refreshSession = useCallback(async (current: Session) => {
-    if (!current.expires_at || current.expires_at > Math.floor(Date.now() / 1000) + 60) return current;
-    const refreshed = await authRequest('token?grant_type=refresh_token', { refresh_token: current.refresh_token });
-    refreshed.expires_at = Math.floor(Date.now() / 1000) + (refreshed.expires_in ?? 3600);
-    saveSession(refreshed); setSession(refreshed);
+    const refreshed = await refreshSupabaseSession(current);
+    if (refreshed !== current) {
+      // Do not restore a session if the user signed out while refresh was pending.
+      const stored = loadSession();
+      if (stored?.refresh_token === current.refresh_token) {
+        saveSession(refreshed);
+        setSession(existing =>
+          existing?.refresh_token === current.refresh_token ? refreshed : existing,
+        );
+      }
+    }
     return refreshed;
   }, []);
 
