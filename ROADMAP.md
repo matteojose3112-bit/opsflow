@@ -23,7 +23,8 @@ Progress is marked complete only when the implementation exists. External valida
 - [x] Run build, lint, reliability tests, and disposable local Supabase tests on exact PR head `2b4fc91e`.
 - [x] Add workspace-scoped account create/edit workflows for editors and owner/admin-only deletion.
 - [x] Verify returned account rows before updating dashboard state.
-- [ ] Add audit-friendly activity history for account changes.
+- [x] Add append-only workspace-scoped account audit history for create/update/delete, with changed-field snapshots, actor identity, read-only member access, and dashboard display.
+- [ ] Apply the account activity migration to a confirmed staging environment after separate authorization.
 - [x] Merge the reviewed account-management implementation to `main` (PR #15).
 - [x] Deploy the merged application code through GitHub Pages.
 - [x] Apply the initial three workspace/security/account migrations to the confirmed OpsFlow hosted Supabase project.
