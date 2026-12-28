@@ -80,9 +80,9 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 3 — Operational data and insights
 
-**Status: Account-management code merged and deployed · Hosted activation and shared activity history remain**
+**Status: Account-management code deployed and hosted schema applied · Hosted role/CRUD validation and shared activity history remain**
 
-- [x] Implement workspace-scoped account persistence and account health (merged in PR #15 and deployed; hosted schema activation pending).
+- [x] Implement workspace-scoped account persistence and account health (merged in PR #15, deployed, and hosted schema applied; separate-identity CRUD and role validation remain open).
 - [ ] Move operational activity history into auditable shared records.
 - [ ] Add richer task filtering, sorting, and date-based views.
 - [ ] Define KPI formulas, data sources, targets, and calculation windows.
