@@ -104,7 +104,7 @@ Progress is marked complete only when the implementation exists. External valida
 
 ## Phase 5 — Workflow automation
 
-**Status: Internal automation implementation and lease-ownership hardening merged to `main` · CI, database regression tests, and GitHub Pages deployment passing · Hosted activation and validation pending**
+**Status: Internal automation implementation and lease-ownership hardening merged to `main` · Exception-loop guard added · Hosted activation and end-to-end validation pending**
 
 - [x] Define workspace-scoped triggers, exact-match conditions, and allowlisted actions.
 - [x] Capture task, exception, and account-health events in a private transactional outbox.
@@ -112,6 +112,7 @@ Progress is marked complete only when the implementation exists. External valida
 - [x] Fence stale workers with per-claim lease tokens; require the current token for action execution, completion, and failure/retry updates.
 - [x] Add pgTAP regression cases for lease rotation and rejection of stale-worker actions/completion/failure.
 - [x] Support internal task and exception creation actions with strict validation.
+- [x] Prevent automation-created exceptions from recursively enqueueing exception events; add a dedicated pgTAP regression test.
 - [x] Add an Automation Center for owner/admin rule management and workspace-member run history.
 - [x] Add enable/pause, edit, and delete controls for rules.
 - [ ] Apply automation migrations to hosted Supabase after separate explicit authorization.
@@ -125,6 +126,8 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Add richer multi-condition rule builders and additional event types.
 - [ ] Add scheduled triggers and operational alert/escalation actions after reliability review.
 - [ ] Explore external workflow integrations only after hosted staging validation.
+
+---
 
 ## Phase 6 — Business intelligence
 
@@ -151,101 +154,15 @@ Build in small steps, verify each milestone, and introduce complexity only when 
 
 ---
 
-Review date: 2026-12-23
+Review date: 2026-12-28
 
+## Maintenance review — 2026-12-28 (automation exception-loop guard)
 
-## Maintenance review — 2026-12-07
-
-PR #15 account management is merged and the application code is deployed. Its local migration/pgTAP and CI results do not authorize or imply a hosted Supabase migration. The account schema still requires separate hosted-database authorization and application. Live multi-identity authorization and session-security validation remain open.
-
-
-## Maintenance follow-up — 2026-12-20
-
-- [x] Confirm account-management application code is merged and deployed; retain the separate hosted-database boundary.
-- [ ] Obtain explicit authorization before applying the account migration to hosted Supabase.
-- [ ] Validate workspace isolation, role permissions, and account CRUD with distinct hosted test identities after authorized schema activation.
-- [ ] Keep KPI/activity sample data clearly labeled until backed by verified shared records.
-
-
-## Maintenance follow-up — 2026-12-20 (documentation alignment)
-
-- [x] Refresh the shared-storage guide to describe multi-workspace access, ownership protections, account RLS, and current data boundaries.
-- [x] Separate repository/local CI validation from hosted Supabase activation and authorization.
-- [x] Document the hosted role-validation checklist and browser-local session-token trade-off.
-- [ ] Keep hosted schema activation and multi-identity validation blocked until separately authorized and completed.
-
-
-## Maintenance review — 2026-12-21
-
-- Reviewed the React workspace, metrics helpers, session-storage boundary, mutation-response validation, Supabase migrations/RLS tests, and CI workflows.
-- The current documented `main` baseline `c498811` has passing CI and GitHub Pages deployment checks. The current repository code includes workspace-scoped tasks, exceptions, ownership protections, and account-management UI/schema work.
-- The account migration has not been applied to hosted Supabase. Hosted role/isolation checks with distinct identities and session-security validation remain open; KPI and recent-activity panels still use illustrative sample data.
-- No hosted database, production data, or credentials were changed. No code change was made because the remaining risks require hosted authorization/validation rather than a speculative local refactor.
-
-
-
-## Automation implementation review — 2026-12-23
-
-**Status: Repository implementation complete for the current internal automation scope · Hosted activation remains intentionally blocked**
-
-- [x] Merge the workspace-scoped automation rules, private event outbox, execution ledger, and database triggers (PR #29).
-- [x] Merge the trusted Edge Function worker with atomic claims, leases, bounded retries, validation, and idempotent internal actions (PR #30).
-- [x] Merge the Automation Center UI for owner/admin rule management and workspace run history (PR #31).
-- [x] Verify post-merge CI and GitHub Pages deployment for the Automation Center.
-- [x] Merge the local-first validation runbook and hosted-staging safety gate (PR #32).
-- [x] Pass post-merge build, reliability tests, lint, and Deno type-check on commit `c3924758`.
-- [ ] Confirm a separate staging Supabase project and its project reference.
-- [ ] Obtain explicit authorization before applying reviewed migrations to hosted staging.
-- [ ] Deploy the worker and configure a staging-only secret after staging authorization.
-- [ ] Complete manual end-to-end validation with synthetic identities and records.
-- [ ] Consider scheduling only after manual staging validation passes.
-
-No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed. The internal automation implementation is not active in a hosted environment.
-
-
-## Maintenance review — 2026-12-23 (automation reliability)
-
-- [x] Verified the latest pre-hardening main CI and GitHub Pages deployment.
-- [x] Fixed stale-worker lease ownership with per-claim tokens and row locking during action execution.
-- [x] Prevented rule edits from silently discarding additional existing actions in the Automation Center.
-- [x] Updated the automation architecture, validation runbook, and changelog.
-- [x] Complete the disposable local Supabase pgTAP regression run after the lease-fencing test correction (14 assertions passed in CI run `51432224435`).
-- [ ] Keep the separate staging-project confirmation, explicit hosted migration authorization, worker deployment, secret setup, and manual staging validation as gated tasks.
-
-No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
-
-
-## Maintenance review — 2026-12-27 (session refresh reliability)
-
-- [x] Coalesce concurrent in-tab Supabase refresh requests that share a rotating refresh token.
-- [x] Prevent a delayed refresh from restoring locally persisted session state after sign-out.
-- [x] Add regression coverage for concurrent refreshes, active sessions, and retry after failure.
-- [ ] Keep cross-tab refresh coordination and the browser localStorage token threat model as separate security-review items.
-
-No hosted Supabase project, schema, user data, or credentials were accessed or changed.
-
-
-## Hosted setup review — 2026-12-27
-
-- [x] Apply `202610180001_shared_workspace.sql` to the confirmed OpsFlow hosted project.
-- [x] Apply `202611170001_secure_workspace_ownership.sql` to the confirmed OpsFlow hosted project.
-- [x] Apply `202611250001_workspace_accounts.sql` to the confirmed OpsFlow hosted project.
-- [x] Create the initial `OpsFlow Workspace` and add the signed-in user as its `owner`.
-- [x] Confirm successful sign-in and dashboard loading in the deployed GitHub Pages application.
-- [ ] Validate account CRUD and role permissions with separate hosted test identities.
-- [ ] Validate cross-workspace isolation, viewer restrictions, and anonymous access denial against the hosted project.
-- [ ] Complete the browser session-token security review and broader authentication/recovery checks.
-- [ ] Capture and commit portfolio screenshots under `docs/screenshots/`.
-
-The automation migrations remain unapplied to the hosted project. The Edge Function worker, worker secret, and scheduler remain undeployed/unconfigured. KPI and recent-activity sample data must not be presented as live reporting.
-
-
-## Maintenance review — 2026-12-28 (documentation and hosted-state alignment)
-
-- [x] Reconcile the shared-storage guide with the confirmed 2026-12-27 hosted setup: the first three workspace, ownership-security, and account migrations are applied; the initial owner workspace exists and sign-in/dashboard loading were smoke-tested.
-- [x] Update the migration inventory to show all three automation migrations merged to `main` but not applied to hosted Supabase.
-- [x] Document the implemented trusted worker and Automation Center without implying hosted activation.
-- [x] Preserve the outstanding hosted role/isolation, account CRUD, and session-security validation gates.
-- [ ] Complete disposable local end-to-end automation validation before considering a separately authorized staging pilot.
+- [x] Review the event-trigger/action boundary and identify recursive exception-created event behavior.
+- [x] Add an additive migration that suppresses exception outbox emission only while a trusted automation action transaction is creating the exception.
+- [x] Add pgTAP coverage proving automation-created exceptions do not enqueue a second `exception.created` event.
+- [x] Update automation architecture, validation runbook, and changelog to reflect the guard and new migration.
+- [ ] Run the complete disposable local Supabase migration/pgTAP suite and verify the trigger-to-action lifecycle.
+- [ ] Keep hosted migration application, worker deployment, secret setup, and scheduling blocked pending a confirmed staging project and separate authorization.
 
 No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
