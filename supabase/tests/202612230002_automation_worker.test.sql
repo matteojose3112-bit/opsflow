@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(15);
+select extensions.plan(16);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -147,6 +147,19 @@ select extensions.lives_ok(
     '{"type":"create_task","title":"Automation follow-up"}'::jsonb
   )$$,
   'repeating the same action is idempotent'
+);
+select extensions.throws_ok(
+  $$select public.execute_automation_action(
+    '71000000-0000-4000-8000-000000000001',
+    current_setting('test.worker_event_id')::uuid,
+    (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
+    current_setting('test.worker_rule_id')::uuid,
+    0,
+    '{"type":"create_task","title":"Changed follow-up"}'::jsonb
+  )$$,
+  '22023',
+  'Automation rule action changed during retry; manual review is required.',
+  'retry rejects a changed action payload instead of reusing its receipt'
 );
 select extensions.is(
   (select count(*)::integer from public.tasks
