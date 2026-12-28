@@ -10,6 +10,7 @@ The following application and database changes are merged to `main`:
 - Tasks and operational exceptions are read and updated within the selected workspace.
 - Workspace ownership and membership changes are protected by a dedicated owner-only ownership-transfer function.
 - Workspace-scoped accounts have typed reads, editor create/update controls, and owner/admin-only delete controls.
+- Account creation, meaningful updates, and deletion are captured in an append-only workspace audit log and shown in the dashboard activity panel.
 - Mutations verify the returned database rows before updating the interface.
 - Disposable local Supabase migrations and pgTAP tests run in GitHub Actions.
 
@@ -23,7 +24,8 @@ The following application and database changes are merged to `main`:
 | Tasks and task status | Workspace-scoped Supabase tables; hosted authorization validation pending |
 | Operational exceptions and status | Workspace-scoped Supabase tables; hosted authorization validation pending |
 | Accounts | Hosted schema applied; account CRUD and role validation with separate identities pending |
-| KPI summaries and recent activity | Illustrative sample data, not live reporting |
+| KPI summaries | Illustrative sample data, not live reporting |
+| Account change history | Workspace-scoped audit table and live UI; migration locally tested but not applied to hosted Supabase |
 
 Do not enter real customer, confidential, or sensitive business information until hosted authorization, session security, and operational recovery have been reviewed and validated.
 
@@ -37,6 +39,8 @@ The migrations in `supabase/migrations/` are additive and are intended to be app
 4. `202612230001_automation_foundation.sql` — adds workspace-scoped automation rules, a private event outbox, execution-history records, and transactional event capture. Merged to `main`; not applied to hosted Supabase.
 5. `202612230002_automation_worker.sql` — adds trusted worker claim, execution, and idempotency support. Merged to `main`; not applied to hosted Supabase.
 6. `202612230003_automation_lease_ownership.sql` — adds per-claim lease ownership and stale-worker fencing. Merged to `main`; not applied to hosted Supabase.
+7. `202612280001_automation_exception_loop_guard.sql` — prevents automation-created exceptions from recursively generating new automation events. Merged to `main`; not applied to hosted Supabase.
+8. `202612280002_account_activity_audit.sql` — adds append-only workspace-scoped account create/update/delete history, changed-field snapshots, actor attribution, and member read-only RLS. Merged to `main`; not applied to hosted Supabase.
 
 Workspace roles are `owner`, `admin`, `member`, and `viewer`. The database policies—not interface controls—are the security boundary. The interface also hides or disables operations that the current role cannot perform, but direct API requests must be tested independently.
 
