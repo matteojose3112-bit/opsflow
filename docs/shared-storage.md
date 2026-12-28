@@ -140,3 +140,6 @@ Within a browser tab, concurrent requests that encounter the same expiring refre
 - [ ] Smoke-test the deployed site on desktop and mobile, including keyboard focus and loading/error states.
 
 Until these checks are complete, OpsFlow remains a deployed portfolio MVP rather than a production-validated multi-user operations system.
+
+
+The unified operational activity ledger is defined in `202612280004_operational_activity.sql`; it remains unapplied to hosted Supabase until a confirmed staging environment and separate authorization are available.
