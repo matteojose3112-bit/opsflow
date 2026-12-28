@@ -328,3 +328,12 @@ h1 { color: #f1f2f6; font: 600 clamp(25px,2.2vw,31px)/1.2 Manrope,sans-serif; le
   .exception-row .severity-pill { margin-left:37px; }
   .exception-status-select { margin-left:auto; }
 }
+
+
+/* Persistent exception ownership and resolution context */
+.exception-owner-button { border:1px solid #343844; border-radius:5px; background:#191c23; color:#bdb4df; padding:5px 8px; font-size:9px; white-space:nowrap; }
+.exception-owner-button:hover { border-color:#7463ad; color:#e2d9ff; }
+.exception-resolution { margin:8px 0 0 !important; padding:8px 10px; border-left:2px solid #83cda0; border-radius:0 5px 5px 0; background:#17221c; color:#b7d8c2 !important; font-size:10px !important; line-height:1.5; overflow-wrap:anywhere; }
+.exception-resolution strong { color:#d4f0dc; }
+.exception-resolved-meta { display:block; margin-top:5px; color:#83cda0; font:9px 'DM Mono',monospace; }
+@media(max-width:700px) { .exception-owner-button { padding:4px 6px; } }
