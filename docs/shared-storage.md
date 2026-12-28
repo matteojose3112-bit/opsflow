@@ -13,7 +13,7 @@ The following application and database changes are merged to `main`:
 - Mutations verify the returned database rows before updating the interface.
 - Disposable local Supabase migrations and pgTAP tests run in GitHub Actions.
 
-**Hosted Supabase activation and validation are still outstanding.** In particular, the account migration `supabase/migrations/202611250001_workspace_accounts.sql` has not been applied to the hosted project. The checked-in migrations and local CI tests do not prove that the hosted project has the same schema or policies. Do not describe the deployed account workflows as live-validated.
+**The initial workspace, ownership-security, and account migrations have been applied to the confirmed hosted Supabase project.** The initial OpsFlow workspace and owner membership were created, and sign-in plus dashboard loading were smoke-tested on the deployed application. Hosted role/isolation validation and account CRUD verification with separate test identities remain outstanding. The automation migrations have not been applied to the hosted project. Local CI results do not replace direct hosted authorization tests.
 
 ## Data boundaries
 
@@ -22,7 +22,7 @@ The following application and database changes are merged to `main`:
 | Authentication and workspace memberships | Supabase; hosted multi-identity validation pending |
 | Tasks and task status | Workspace-scoped Supabase tables; hosted authorization validation pending |
 | Operational exceptions and status | Workspace-scoped Supabase tables; hosted authorization validation pending |
-| Accounts | Application support merged; hosted accounts migration not yet applied |
+| Accounts | Hosted schema applied; account CRUD and role validation with separate identities pending |
 | KPI summaries and recent activity | Illustrative sample data, not live reporting |
 
 Do not enter real customer, confidential, or sensitive business information until hosted authorization, session security, and operational recovery have been reviewed and validated.
@@ -33,8 +33,10 @@ The migrations in `supabase/migrations/` are additive and are intended to be app
 
 1. `202610180001_shared_workspace.sql` — workspaces, memberships, tasks, operational exceptions, and baseline RLS policies.
 2. `202611170001_secure_workspace_ownership.sql` — restricts generic ownership and membership mutations and adds the owner-only `transfer_workspace_ownership(target_workspace_id, new_owner_id)` function.
-3. `202611250001_workspace_accounts.sql` — adds workspace-scoped accounts, role-aware RLS, and composite workspace/account foreign keys for tasks and exceptions.
-4. `202612230001_automation_foundation.sql` — on `feat/automation-foundation` only; adds workspace-scoped automation rules, a private event outbox, execution-history records, and transactional event capture. It is not merged or applied to hosted Supabase.
+3. `202611250001_workspace_accounts.sql` — adds workspace-scoped accounts, role-aware RLS, and composite workspace/account foreign keys for tasks and exceptions. This migration is applied to the confirmed hosted project.
+4. `202612230001_automation_foundation.sql` — adds workspace-scoped automation rules, a private event outbox, execution-history records, and transactional event capture. Merged to `main`; not applied to hosted Supabase.
+5. `202612230002_automation_worker.sql` — adds trusted worker claim, execution, and idempotency support. Merged to `main`; not applied to hosted Supabase.
+6. `202612230003_automation_lease_ownership.sql` — adds per-claim lease ownership and stale-worker fencing. Merged to `main`; not applied to hosted Supabase.
 
 Workspace roles are `owner`, `admin`, `member`, and `viewer`. The database policies—not interface controls—are the security boundary. The interface also hides or disables operations that the current role cannot perform, but direct API requests must be tested independently.
 
@@ -42,9 +44,9 @@ The account migration preserves existing task/exception account references by ad
 
 ## Automation execution boundary
 
-The initial automation schema is being developed on `feat/automation-foundation`. It records compact events when task status changes, exceptions are created or change status, and account health changes. Automation rules are configurable only by workspace owners/admins. The event outbox is not readable or writable by authenticated browser users; execution-history writes are also reserved for a trusted server-side worker.
+The automation implementation is merged to `main`. It includes workspace-scoped rules, a private transactional event outbox, execution history, a trusted Supabase Edge Function worker, atomic claims, expiring leases with stale-worker fencing, bounded retries, idempotent internal actions, and the Automation Center UI. Owners/admins manage rules; workspace members can inspect run history. The worker supports only the allowlisted internal actions to create tasks and exceptions.
 
-No worker, rule evaluator, action executor, scheduler, or external integration is implemented yet. The schema and triggers alone do not execute automations. The next milestone is a server-side worker with atomic event claiming, idempotency, bounded retries, and a strict internal-action allowlist. Keep the new migration off hosted Supabase until it has passed disposable local tests and receives separate explicit authorization for hosted rollout.
+**Hosted automation is not active.** The three automation migrations have not been applied to hosted Supabase; the Edge Function is not deployed, no worker secret is configured, and no scheduler is active. Follow `docs/automation-validation.md` to complete disposable local end-to-end validation first. Any hosted staging migration, function deployment, secret configuration, or scheduler setup requires a separate confirmed staging project and explicit authorization.
 
 ## Local development
 
@@ -122,11 +124,13 @@ Within a browser tab, concurrent requests that encounter the same expiring refre
 
 ### Still requires hosted validation
 
-- [ ] Obtain explicit authorization before applying pending migrations to hosted Supabase.
+- [ ] Obtain explicit authorization before applying the three pending automation migrations to a confirmed hosted staging project.
 - [ ] Verify anonymous requests cannot read or modify workspace data.
 - [ ] Verify owner, admin, member, viewer, and non-member access using distinct hosted test identities.
 - [ ] Verify direct API attempts to change `owner_id`, self-promote, promote another member, or remove/change the owner membership are denied.
-- [ ] Verify account create/update/delete permissions and cross-workspace account-reference isolation.
+- [ ] Verify account create/update/delete permissions and cross-workspace account-reference isolation with separate hosted test identities.
+- [ ] Complete local end-to-end automation validation before considering a separately authorized staging pilot.
+- [ ] Keep hosted automation migrations, Edge Function deployment, worker secret, and scheduler inactive until staging authorization and validation gates are met.
 - [ ] Verify shared updates across separate browser sessions.
 - [ ] Review session-token storage, password recovery, email confirmation, and session revocation behavior.
 - [ ] Smoke-test the deployed site on desktop and mobile, including keyboard focus and loading/error states.
