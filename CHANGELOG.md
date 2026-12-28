@@ -1,3 +1,9 @@
+## 2026-12-28 — Disposable worker failure and retry integration
+
+- Added an isolated synthetic workspace and unsupported-action fixture to exercise the real Edge Function failure path.
+- Verified failed execution history, safe error redaction, retry scheduling, a second attempt, and that unsupported actions do not create domain records.
+- Extended the worker integration workflow with deterministic retry-delay release in the disposable database; no hosted services or secrets are used.
+
 ## 2026-12-28 — Automation trigger coverage and worker CI hardening
 
 - Added pgTAP regression coverage for exception creation, exception status changes, and account-health changes, including payload correctness, unchanged-value suppression, and authenticated denial of private outbox reads.
