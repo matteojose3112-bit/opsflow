@@ -29,6 +29,16 @@ export function matchesConditions(eventType, conditions, payload) {
   return true;
 }
 
+function isValidCalendarDate(value) {
+  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  const [year, month, day] = value.split("-").map(Number);
+  if (year < 1 || month < 1 || month > 12 || day < 1) return false;
+  const date = new Date(Date.UTC(year, month - 1, day));
+  return date.getUTCFullYear() === year &&
+    date.getUTCMonth() === month - 1 &&
+    date.getUTCDate() === day;
+}
+
 export function validateAction(action) {
   if (!isRecord(action) || typeof action.type !== "string" || !Object.hasOwn(ACTION_FIELDS, action.type)) {
     throw new TypeError("Unsupported automation action.");
