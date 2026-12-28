@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-28 — Automation retry payload immutability regression
+
+### Reliability
+- Added a pgTAP regression test proving an idempotent action retry returns its original result only when the action payload is unchanged.
+- Verify that a changed payload for the same event/rule/action identity is rejected for manual review rather than silently reusing the earlier receipt.
+- Updated the local automation validation runbook to document this retry-safety boundary.
+- Repository-only change; no hosted Supabase schema, worker, secrets, or scheduler were changed.
+
 ## 2026-12-28 — Hosted milestone and automation migration documentation alignment
 
 - Corrected the roadmap to distinguish the already-applied hosted account schema from the still-pending separate-identity CRUD and role checks.
@@ -57,4 +65,3 @@
 - Existing CI and GitHub Pages deployment checks passed on the preceding main commit; this documentation-only update requires its own workflow run.
 
 ---
-
