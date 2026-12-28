@@ -120,7 +120,8 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Validate trigger-to-action behavior, workspace isolation, and failure recovery in hosted test workspaces.
 - [x] Add a disposable CI HTTP integration for the task-status trigger → outbox → Edge Function worker → idempotent task action → execution history, including authentication/input rejection and safe repeat invocation.
 - [x] Add pgTAP regression coverage for exception creation/status changes and account-health changes, including payloads, unchanged-value suppression, and private outbox read denial.
-- [ ] Extend worker end-to-end coverage to exception/account actions and controlled worker failure/retry scenarios.
+- [x] Add a disposable worker HTTP failure/retry integration that verifies safe failed-run history, bounded rescheduling, repeat-attempt counting, and no domain write for an unsupported action.
+- [ ] Extend worker end-to-end coverage to exception/account actions.
 - [ ] Consider external integrations only after the internal automation lifecycle is validated.
 
 **Longer-term expansion (outside the current internal automation release)**
