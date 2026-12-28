@@ -74,9 +74,9 @@ Use only a disposable local workspace and synthetic data.
 6. Invoke the worker manually:
 
 ```bash
-curl -i -X POST http://127.0.0.1:54321/functions/v1/automation-worker \\
-  -H "content-type: application/json" \\
-  -H "x-automation-worker-secret: $AUTOMATION_WORKER_SECRET" \\
+curl -i -X POST http://127.0.0.1:54321/functions/v1/automation-worker \
+  -H "content-type: application/json" \
+  -H "x-automation-worker-secret: $AUTOMATION_WORKER_SECRET" \
   -d '{"batch_size":10}'
 ```
 
