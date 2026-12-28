@@ -301,3 +301,8 @@ h1 { color: #f1f2f6; font: 600 clamp(25px,2.2vw,31px)/1.2 Manrope,sans-serif; le
 .automation-center button:disabled { opacity: .55; cursor: wait; }
 @media(max-width:1050px) { .automation-layout { grid-template-columns: 1fr; } }
 @media(max-width:650px) { .automation-heading { grid-template-columns: 1fr; } .automation-run { grid-template-columns: 1fr auto; gap: 8px; } .automation-run>span:last-child { grid-column: 1/-1; } .automation-fields { grid-template-columns: 1fr; } .automation-rule-top { flex-direction: column; } .automation-trigger { text-align: left; } }
+
+.task-due-filters { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; padding: 10px 0 2px; }
+.task-due-filters button { border: 1px solid #303440; border-radius: 5px; background: #151820; color: #858c99; padding: 5px 8px; font-size: 9px; transition: color .2s,border-color .2s,background .2s; }
+.task-due-filters button:hover { color: #d8d1f4; border-color: #5a4e7b; }
+.task-due-filters button.selected { color: #d5caff; border-color: #625584; background: #29243a; }
