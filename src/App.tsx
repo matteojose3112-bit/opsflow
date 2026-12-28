@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import MouseEffects from './components/layout/MouseEffects';
 import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
-import { filterTasksByDueDate, getDashboardSummary, getOperationalMetrics, isOverdue } from './lib/metrics';
+import { filterAndSortExceptions, filterTasksByDueDate, getDashboardSummary, getExceptionAgeDays, getOperationalMetrics, isOverdue } from './lib/metrics';
 import type { Account, AccountActivity, OperationalException, Task, TaskPriority, TaskStatus } from './types';
 import './App.css';
 
@@ -100,6 +100,9 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [dueFilter, setDueFilter] = useState<'all' | 'overdue' | 'today' | 'next7'>('all');
+  const [exceptionStatusFilter, setExceptionStatusFilter] = useState<'all' | OperationalException['status']>('all');
+  const [exceptionSeverityFilter, setExceptionSeverityFilter] = useState<'all' | OperationalException['severity']>('all');
+  const [exceptionQuery, setExceptionQuery] = useState('');
   const [activeNav, setActiveNav] = useState('Overview');
   const [accounts, setAccounts] = useState<Account[]>(initialAccounts);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -146,6 +149,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
     .filter((task) => `${task.title} ${task.owner} ${accounts.find((account) => account.id === task.accountId)?.name ?? ''}`.toLowerCase().includes(query.toLowerCase()))
     .sort((a, b) => Number(isOverdue(b)) - Number(isOverdue(a)) || statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)), [query, statusFilter, dueFilter, tasks, accounts]);
 
+  const visibleExceptions = useMemo(() => filterAndSortExceptions(exceptions, exceptionStatusFilter, exceptionSeverityFilter, exceptionQuery), [exceptions, exceptionStatusFilter, exceptionSeverityFilter, exceptionQuery]);
   const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
 
   return (
@@ -234,8 +238,28 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
 
             <section className="bottom-grid">
               <article className="panel exceptions-panel" id="exceptions">
-                <div className="panel-heading"><div><div className="heading-with-count"><h2>Needs attention</h2><span className="heading-count">{summary.openExceptions}</span></div><p>Exceptions that could impact delivery.</p></div><button className="text-button" type="button" onClick={()=>{setActiveNav('Exceptions'); document.getElementById('exceptions')?.scrollIntoView({behavior:'smooth'});}}>All exceptions <span>↗</span></button></div>
-                <div className="exception-list">{exceptions.filter(item=>item.status!=='resolved').sort((a,b)=>({critical:0,high:1,medium:2,low:3}[a.severity]-{critical:0,high:1,medium:2,low:3}[b.severity])).slice(0,3).map(item=><div className="exception-row" key={item.id}><span className={`severity-icon severity-${item.severity}`}>{item.severity==='critical'?'!':item.severity==='high'?'△':'↗'}</span><div className="exception-copy"><strong>{item.title}</strong><p>{item.description}</p><span className="exception-owner">Owner: {item.owner}</span></div><span className={`severity-pill severity-text-${item.severity}`}>{item.severity}</span><select className="exception-status-select" value={item.status} aria-label={`Update status for ${item.title}`} disabled={role === 'viewer'} onChange={(event) => updateExceptionStatus(item.id, event.target.value as OperationalException['status'])}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select></div>)}</div>
+                <div className="panel-heading"><div><div className="heading-with-count"><h2>Exception management</h2><span className="heading-count">{summary.openExceptions} open</span></div><p>Prioritize by severity, review aging, and update resolution status.</p></div></div>
+                <div className="exception-summary" aria-label="Exception status summary">
+                  <span>{exceptions.filter(item => item.status === 'open').length} open</span>
+                  <span>{exceptions.filter(item => item.status === 'investigating').length} investigating</span>
+                  <span>{exceptions.filter(item => item.status === 'resolved').length} resolved</span>
+                </div>
+                <div className="exception-controls">
+                  <label className="search-field"><span>⌕</span><input value={exceptionQuery} onChange={event => setExceptionQuery(event.target.value)} placeholder="Search exceptions, owners..." aria-label="Search exceptions and owners" /></label>
+                  <div className="exception-filter-row" role="group" aria-label="Filter exceptions by status">
+                    {([['all','All'],['open','Open'],['investigating','Investigating'],['resolved','Resolved']] as const).map(([value,label]) => <button key={value} type="button" className={exceptionStatusFilter === value ? 'selected' : ''} onClick={() => setExceptionStatusFilter(value)}>{label}</button>)}
+                  </div>
+                  <div className="exception-filter-row severity-filter-row" role="group" aria-label="Filter exceptions by severity">
+                    {([['all','Any severity'],['critical','Critical'],['high','High'],['medium','Medium'],['low','Low']] as const).map(([value,label]) => <button key={value} type="button" className={exceptionSeverityFilter === value ? 'selected' : ''} onClick={() => setExceptionSeverityFilter(value)}>{label}</button>)}
+                  </div>
+                </div>
+                <div className="exception-list">{visibleExceptions.map(item => <div className="exception-row" key={item.id}>
+                  <span className={`severity-icon severity-${item.severity}`}>{item.severity === 'critical' ? '!' : item.severity === 'high' ? '△' : '↗'}</span>
+                  <div className="exception-copy"><strong>{item.title}</strong><p>{item.description}</p><span className="exception-owner">Owner: {item.owner} · Opened {getExceptionAgeDays(item.createdAt)}d ago{item.dueDate ? ` · Due ${formatDate(item.dueDate)}` : ''}</span></div>
+                  <span className={`severity-pill severity-text-${item.severity}`}>{item.severity}</span>
+                  <select className="exception-status-select" value={item.status} aria-label={`Update status for ${item.title}`} disabled={role === 'viewer'} onChange={event => updateExceptionStatus(item.id, event.target.value as OperationalException['status'])}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select>
+                </div>)}{visibleExceptions.length === 0 && <div className="empty-state">No exceptions match these filters.</div>}</div>
+                <div className="panel-footer"><span>Showing {visibleExceptions.length} of {exceptions.length} exceptions</span><button className="text-button" type="button" onClick={() => { setExceptionStatusFilter('all'); setExceptionSeverityFilter('all'); setExceptionQuery(''); }}>Clear filters</button></div>
               </article>
 
               <article className="panel activity-panel" id="activity">
