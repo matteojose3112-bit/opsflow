@@ -1,3 +1,11 @@
+## 2026-12-28 — Account audit immutability validation
+
+- Added explicit pgTAP assertions that authenticated users have no direct INSERT, UPDATE, or DELETE privileges on `account_activity`; trusted trigger writes remain the audit path.
+- Passed the complete disposable Supabase migration/pgTAP suite, including the new immutability assertions.
+- Passed the disposable Edge Function lifecycle integration across task, exception, and account-health events, including idempotency and controlled retry/failure scenarios.
+- Passed build, lint, TypeScript, reliability unit tests, Edge Function type-check, and GitHub Pages build/deployment.
+- Validation ran against disposable local infrastructure only. The account-audit migration remains unapplied to hosted Supabase.
+
 ## 2026-12-28 — Workspace account audit history
 
 - Added an append-only `account_activity` table and trigger that records account creation, meaningful field changes, and deletion snapshots.
