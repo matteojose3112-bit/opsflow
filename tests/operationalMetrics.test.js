@@ -37,7 +37,7 @@ test("empty workspace metrics avoid fabricated percentages", () => {
 const activity = [
   { id: "a1", entityType: "task", entityId: "t1", entityName: "Task", action: "created", changedFields: {}, createdAt: "2026-12-28T10:00:00.000Z" },
   { id: "a2", entityType: "task", entityId: "t1", entityName: "Task", action: "updated", changedFields: {}, createdAt: "2026-12-20T10:00:00.000Z" },
-  { id: "a3", entityType: "exception", entityId: "e1", entityName: "Issue", action: "created", changedFields: {}, createdAt: "2026-12-01T10:00:00.000Z" },
+  { id: "a3", entityType: "exception", entityId: "e1", entityName: "Issue", action: "created", changedFields: {}, createdAt: "2026-11-10T10:00:00.000Z" },
   { id: "a4", entityType: "account", entityId: "c1", entityName: "Client", action: "deleted", changedFields: {}, createdAt: "invalid" },
 ];
 
