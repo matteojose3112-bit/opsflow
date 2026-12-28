@@ -10,7 +10,7 @@ The following application and database changes are merged to `main`:
 - Tasks and operational exceptions are read and updated within the selected workspace.
 - Workspace ownership and membership changes are protected by a dedicated owner-only ownership-transfer function.
 - Workspace-scoped accounts have typed reads, editor create/update controls, and owner/admin-only delete controls.
-- Account creation, meaningful updates, and deletion are captured in an append-only workspace audit log and shown in the dashboard activity panel.
+- Account, task, and exception changes are captured by the unified append-only operational activity ledger in the repository schema and shown in the dashboard activity panel when that migration is installed.
 - Mutations verify the returned database rows before updating the interface.
 - Disposable local Supabase migrations and pgTAP tests run in GitHub Actions.
 
@@ -24,8 +24,8 @@ The following application and database changes are merged to `main`:
 | Tasks and task status | Workspace-scoped Supabase tables; hosted authorization validation pending |
 | Operational exceptions and status | Workspace-scoped Supabase tables; hosted authorization validation pending |
 | Accounts | Hosted schema applied; account CRUD and role validation with separate identities pending |
-| KPI summaries | Illustrative sample data, not live reporting |
-| Account change history | Workspace-scoped audit table and live UI; migration locally tested but not applied to hosted Supabase |
+| Current-state KPI summaries | Calculated from loaded workspace tasks, exceptions, and account health; not target attainment |
+| Unified activity history and reporting | Repository schema/UI implemented and disposable-CI tested; migration not applied to hosted Supabase |
 
 Do not enter real customer, confidential, or sensitive business information until hosted authorization, session security, and operational recovery have been reviewed and validated.
 
@@ -40,7 +40,7 @@ The migrations in `supabase/migrations/` are additive and are intended to be app
 5. `202612230002_automation_worker.sql` — adds trusted worker claim, execution, and idempotency support. Merged to `main`; not applied to hosted Supabase.
 6. `202612230003_automation_lease_ownership.sql` — adds per-claim lease ownership and stale-worker fencing. Merged to `main`; not applied to hosted Supabase.
 7. `202612280001_automation_exception_loop_guard.sql` — prevents automation-created exceptions from recursively generating new automation events. Merged to `main`; not applied to hosted Supabase.
-8. `202612280002_account_activity_audit.sql and 202612280003_exception_resolution.sql` — adds append-only workspace-scoped account create/update/delete history, changed-field snapshots, actor attribution, and member read-only RLS. Merged to `main`; not applied to hosted Supabase.
+8. `202612280002_account_activity_audit.sql` — adds append-only account create/update/delete history and changed-field snapshots. Merged to `main`; not applied to hosted Supabase.\n9. `202612280003_exception_resolution.sql` — adds resolution notes, resolver identity, and resolution timestamps. Merged to `main`; not applied to hosted Supabase.\n10. `202612280004_operational_activity.sql` — adds the unified task/exception/account activity ledger used by the current timeline and reporting UI. Merged to `main`; not applied to hosted Supabase.
 
 Workspace roles are `owner`, `admin`, `member`, and `viewer`. The database policies—not interface controls—are the security boundary. The interface also hides or disables operations that the current role cannot perform, but direct API requests must be tested independently.
 
@@ -143,3 +143,10 @@ Until these checks are complete, OpsFlow remains a deployed portfolio MVP rather
 
 
 The unified operational activity ledger is defined in `202612280004_operational_activity.sql`; it remains unapplied to hosted Supabase until a confirmed staging environment and separate authorization are available.
+
+
+## Reporting and activity-history boundary
+
+The dashboard's operational reporting compares recorded activity in the latest rolling 30-day window with the preceding 30-day window and displays weekly/entity/action breakdowns. It reads the append-only `operational_activity` ledger; it does not infer or fabricate history from current records. The ledger migration is `202612280004_operational_activity.sql` and remains unapplied to hosted Supabase. Consequently, hosted historical reporting is not populated until that migration is deliberately applied and new events are recorded.
+
+The earlier `202612280002_account_activity_audit.sql` migration is also pending on the hosted project. The current unified timeline/reporting implementation is based on `operational_activity`, not on a claim that the older account-only audit migration is already live.
