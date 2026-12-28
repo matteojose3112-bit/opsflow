@@ -196,7 +196,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
             {workspaceError && <p className="workspace-error" role="alert">{workspaceError}</p>}
             <section className="welcome-row">
               <div><div className="eyebrow">{today.toUpperCase()} <span>·</span> SHARED WORKSPACE</div><h1>Operational overview <span className="wave">✳</span></h1><p className="page-subtitle">Review priorities, track exceptions, and keep work moving across your workspace.</p></div>
-              <div className="welcome-actions"><button className="primary-button" data-magnetic type="button" onClick={() => { setStatusFilter('all'); document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); }}><span>＋</span> Review priorities</button></div>
+              <div className="welcome-actions"><button className="primary-button" data-magnetic type="button" onClick={() => { setStatusFilter('all'); setDueFilter('all'); document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); }}><span>＋</span> Review priorities</button></div>
             </section>
 
             <section className="metric-grid" aria-label="Operational summary">
@@ -208,7 +208,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
 
             <section className="content-grid">
               <article className="panel tasks-panel" id="tasks">
-                <div className="panel-heading"><div><h2>Task overview</h2><p>Keep the team moving on what matters.</p></div><button className="text-button" type="button" onClick={()=>setStatusFilter('all')}>View all tasks <span>↗</span></button></div>
+                <div className="panel-heading"><div><h2>Task overview</h2><p>Keep the team moving on what matters.</p></div><button className="text-button" type="button" onClick={()=>{setStatusFilter('all');setDueFilter('all');}}>View all tasks <span>↗</span></button></div>
                 <div className="task-filters" role="group" aria-label="Filter tasks">
                   {([['all','All tasks'],['in_progress','In progress'],['todo','To do'],['blocked','Blocked']] as const).map(([value,label])=><button key={value} className={statusFilter===value?'selected':''} type="button" onClick={()=>setStatusFilter(value)}>{label}{value==='all'&&<span>{summary.totalTasks}</span>}</button>)}
                 </div>
