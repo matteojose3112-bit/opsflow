@@ -1,4 +1,4 @@
-import { matchesConditions, parseWorkerRequestBody, safeWorkerError, validateAction } from "../_shared/automation.js";
+import { matchesConditions, parseWorkerRequestBody, safeWorkerDiagnostic, safeWorkerError, validateAction } from "../_shared/automation.js";
 
 const MAX_ATTEMPTS = 5;
 const LEASE_SECONDS = 120;
@@ -163,7 +163,7 @@ Deno.serve(async (request) => {
       p_max_attempts: MAX_ATTEMPTS,
     });
   } catch (error) {
-    console.error("Automation event claim failed", { errorName: error instanceof Error ? error.name : "UnknownError" });
+    console.error("Automation event claim failed", { diagnostic: safeWorkerDiagnostic(error) });
     return jsonResponse(502, { error: "Automation storage request failed." });
   }
 
@@ -180,7 +180,7 @@ Deno.serve(async (request) => {
       if (completed !== true) throw new Error("Event lease was lost before completion.");
       processed += 1;
     } catch (error) {
-      console.error("Automation event processing failed", { eventId: event.id, workspaceId: event.workspace_id, errorName: error instanceof Error ? error.name : "UnknownError" });
+      console.error("Automation event processing failed", { eventId: event.id, workspaceId: event.workspace_id, diagnostic: safeWorkerDiagnostic(error) });
       failed += 1;
       try {
         await client.rpc("fail_automation_event", {
