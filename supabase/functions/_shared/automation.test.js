@@ -36,7 +36,7 @@ test("conditions require allowlisted scalar event fields and exact matches", () 
 });
 
 test("action due dates must be real calendar dates", () => {
-  for (const dueDate of ["2024-02-29", "2026-12-28"]) {
+  for (const dueDate of ["0001-01-01", "0099-12-31", "2024-02-29", "2026-12-28"]) {
     assert.equal(validateAction({ type: "create_task", title: "Follow up", due_date: dueDate }).due_date, dueDate);
   }
   for (const dueDate of ["2025-02-29", "2026-04-31", "2026-13-01", "0000-01-01", "2026-2-01"]) {
