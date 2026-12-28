@@ -137,15 +137,18 @@ Deno.serve(async (request) => {
   const suppliedSecret = request.headers.get("x-automation-worker-secret") ?? "";
   const supabaseUrl = Deno.env.get("SUPABASE_URL") ?? "";
   const serviceKey = Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "";
-  if (!workerSecret || !supabaseUrl || !serviceKey) {
-    console.error("Automation worker is missing required configuration.", {
-      workerSecretConfigured: Boolean(workerSecret),
+  if (!workerSecret) {
+    console.error("Automation worker secret is not configured.");
+    return jsonResponse(503, { error: "Automation worker is not configured." });
+  }
+  if (!sameSecret(suppliedSecret, workerSecret)) return jsonResponse(401, { error: "Unauthorized." });
+  if (!supabaseUrl || !serviceKey) {
+    console.error("Automation worker is missing required Supabase configuration.", {
       supabaseUrlConfigured: Boolean(supabaseUrl),
       serviceRoleKeyConfigured: Boolean(serviceKey),
     });
     return jsonResponse(503, { error: "Automation worker is not configured." });
   }
-  if (!sameSecret(suppliedSecret, workerSecret)) return jsonResponse(401, { error: "Unauthorized." });
 
   let body: unknown;
   try {
