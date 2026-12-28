@@ -1,3 +1,10 @@
+## 2026-12-28 — Local automation worker HTTP smoke test
+
+- Added `npm run test:automation-worker` for a disposable local Supabase/Edge Function environment.
+- The smoke test verifies missing and incorrect worker secrets, method rejection, invalid request bodies, one successful event-processing pass, and safe repeat invocation without reclaiming a completed event.
+- Documented the required local setup and the remaining manual UI/event-creation checks in `docs/automation-validation.md`.
+- This test is opt-in and is not run against hosted Supabase; no hosted database, secrets, worker deployment, or scheduler were changed.
+
 # Changelog
 
 ## 2026-12-28 — Automation retry payload immutability regression
