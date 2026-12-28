@@ -151,3 +151,8 @@ A staging pass is not a production launch. Production activation requires its ow
 ## Exception resolution migration
 
 `202612280003_exception_resolution.sql` adds editable exception owner labels, resolution notes, and authenticated resolver/timestamp metadata. Validate with `supabase test db`; the migration has not been applied to hosted Supabase. A resolution note is required when an exception enters `resolved`, and reopening clears the active resolution context.
+
+
+## Unified operational activity validation
+
+Apply the migration in the disposable local Supabase stack and run `supabase test db`. The `202612280004_operational_activity.test.sql` suite checks task, exception, and account capture, actor attribution, no-op suppression, workspace visibility, and direct-write denial. The dashboard reads `operational_activity` and remains explicit when the migration is unavailable. Do not apply this migration to hosted Supabase as part of the repository change.
