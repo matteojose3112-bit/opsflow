@@ -210,4 +210,14 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Show age from the recorded creation timestamp and any stored due date.
 - [x] Preserve existing role-based status editing; viewers remain read-only.
 - [ ] Validate CI and Pages deployment for this increment.
-- [ ] Keep assignment and resolution notes out of scope until persistent fields and authorization rules are designed.
+- [x] Add persistent exception owner editing and resolution notes with database-enforced resolver/time metadata; validate the new migration and role tests in disposable CI.
+
+
+## Maintenance review — 2026-12-28 (persistent exception ownership and resolution)
+
+- [x] Persist exception owner/assignee labels through the existing workspace-scoped owner field.
+- [x] Add resolution notes, authenticated resolver attribution, and resolution timestamps.
+- [x] Require a non-empty note when resolving and clear active resolution metadata when reopening.
+- [x] Add pgTAP coverage for persistence, resolver attribution, viewer write denial, non-member isolation, reopening, and missing-note rejection.
+- [ ] Validate the migration/test suite, CI, and Pages deployment in disposable infrastructure.
+- [ ] Keep migration application to hosted Supabase separate and unauthorized by this repository change.
