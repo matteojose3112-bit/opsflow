@@ -88,8 +88,9 @@ Progress is marked complete only when the implementation exists. External valida
 - [x] Add append-only, workspace-scoped account change history with actor attribution, changed-field snapshots, read-only member access, and direct-write denial (account history only; task/exception activity history remains future work).
 - [x] Add task due-date filters for overdue, due today, and the next seven calendar days; compose them with existing status and search filters.
 - [ ] Add richer task sorting and additional date-based views.
-- [ ] Define KPI formulas, data sources, targets, and calculation windows.
-- [ ] Replace sample-based KPI reporting only when source data is verified.
+- [x] Define current-state operational metric formulas from workspace tasks, exceptions, and account health.
+- [x] Replace illustrative sample KPIs with live workspace calculations and explicit denominators; suppress the account indicator when account loading fails.
+- [ ] Configure business-specific KPI targets and reporting windows only after owners define them.
 - [ ] Add historical operational trends and comparisons.
 - [ ] Make operational rules configurable.
 - [ ] Improve exception prioritization, assignment, and resolution workflows.
@@ -187,3 +188,13 @@ Review date: 2026-12-28
 - [ ] Keep hosted migration application, worker deployment, secret setup, and scheduling blocked pending a confirmed staging project and separate authorization.
 
 No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
+
+
+## Maintenance review — 2026-12-28 (workspace operational metrics)
+
+- [x] Replace sample KPI cards with current workspace-derived task completion, overdue task, unresolved exception, and account-health indicators.
+- [x] Document calculation boundaries in the UI; no historical trends, targets, or sample values are presented as live results.
+- [x] Handle empty task collections without fabricating a completion percentage and account-load failures without showing a false zero.
+- [x] Add regression coverage for formulas, denominators, critical exceptions, account risk, and empty workspaces.
+- [ ] Confirm CI and Pages deployment for this increment.
+- [ ] Define business-owned KPI targets and historical reporting windows before introducing target attainment or trend claims.
