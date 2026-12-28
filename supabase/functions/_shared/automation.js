@@ -90,7 +90,7 @@ export function safeWorkerError(_error) {
 
 export function safeWorkerDiagnostic(error) {
   if (!(error instanceof Error)) return "UnknownError";
-  const response = error.message.match(/^Supabase request failed \\((\\d{3})\\):/);
+  const response = error.message.match(/^Supabase request failed \((\d{3})\):/);
   if (response) return `Supabase request failed (HTTP ${response[1]}).`;
   if (error instanceof TypeError) return "Worker request or validation type error.";
   return error.name || "Error";
