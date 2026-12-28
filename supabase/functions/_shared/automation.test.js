@@ -1,6 +1,7 @@
 import {
   matchesConditions,
   parseWorkerRequestBody,
+  safeWorkerDiagnostic,
   safeWorkerError,
   validateAction,
 } from "./automation.js";
@@ -23,9 +24,11 @@ Deno.test("worker request body accepts only bounded integer batch sizes", () => 
 
 Deno.test("worker error messages never expose provider response details", () => {
   const message = safeWorkerError(new Error("Supabase request failed (500): private row data"));
-  if (message.includes("private row data") || !message.includes("restricted worker logs")) {
+  if (message.includes("private row data") || !message.includes("worker diagnostics")) {
     throw new Error("Worker error message was not safely redacted.");
   }
+  const diagnostic = safeWorkerDiagnostic(new Error("Supabase request failed (500): private row data"));
+  if (diagnostic !== "Supabase request failed (HTTP 500).") throw new Error("Diagnostic exposed provider details.");
 });
 
 Deno.test("conditions require allowlisted scalar event fields and exact matches", () => {
