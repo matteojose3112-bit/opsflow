@@ -86,7 +86,8 @@ Progress is marked complete only when the implementation exists. External valida
 
 - [x] Implement workspace-scoped account persistence and account health (merged in PR #15, deployed, and hosted schema applied; separate-identity CRUD and role validation remain open).
 - [x] Add append-only, workspace-scoped account change history with actor attribution, changed-field snapshots, read-only member access, and direct-write denial (account history only; task/exception activity history remains future work).
-- [ ] Add richer task filtering, sorting, and date-based views.
+- [x] Add task due-date filters for overdue, due today, and the next seven calendar days; compose them with existing status and search filters.
+- [ ] Add richer task sorting and additional date-based views.
 - [ ] Define KPI formulas, data sources, targets, and calculation windows.
 - [ ] Replace sample-based KPI reporting only when source data is verified.
 - [ ] Add historical operational trends and comparisons.
@@ -160,6 +161,13 @@ Build in small steps, verify each milestone, and introduce complexity only when 
 ---
 
 Review date: 2026-12-28
+
+## Maintenance review — 2026-12-28 (task due-date filtering)
+
+- [x] Add composable task due-date filters for overdue, due today, and the next seven calendar days.
+- [x] Exclude completed tasks from active due-date views while preserving the unfiltered all-tasks view.
+- [x] Add regression tests for overdue, today, seven-day boundary, and all-task behavior.
+- [ ] Confirm the latest CI and GitHub Pages runs pass before treating this increment as validated.
 
 ## Maintenance review — 2026-12-28 (account audit immutability)
 
