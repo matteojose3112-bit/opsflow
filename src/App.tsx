@@ -22,9 +22,12 @@ function describeAccountChanges(changes: Record<string, unknown>) {
   return Object.entries(changes).slice(0, 3).map(([field, value]) => {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       const transition = value as Record<string, unknown>;
-      if ('old' in transition || 'new' in transition) {
-        const next = transition.new ?? transition.old;
-        return `${labels[field] ?? field}: ${String(next ?? '—')}`;
+      const formatValue = (item: unknown) => String(item ?? '—').replaceAll('_', ' ');
+      if ('old' in transition && 'new' in transition) {
+        return `${labels[field] ?? field}: ${formatValue(transition.old)} → ${formatValue(transition.new)}`;
+      }
+      if ('new' in transition) {
+        return `${labels[field] ?? field}: ${formatValue(transition.new)}`;
       }
     }
     return `${labels[field] ?? field}: ${String(value ?? '—')}`;
