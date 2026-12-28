@@ -33,6 +33,13 @@ function describeAccountChanges(changes: Record<string, unknown>) {
   }).join(' · ');
 }
 
+function scrollToTarget(targetId: string) {
+  document.getElementById(targetId)?.scrollIntoView({
+    behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
+    block: 'start',
+  });
+}
+
 function formatDate(value: string) {
   const date = new Date(value.includes('T') ? value : `${value}T12:00:00`);
   return new Intl.DateTimeFormat('en', { month: 'short', day: 'numeric' }).format(date);
@@ -167,6 +174,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   return (
     <>
       <MouseEffects />
+      <a className="skip-link" href="#main-content">Skip to main content</a>
       <div className="app-shell">
         <aside className="sidebar">
           <a className="brand" data-magnetic href="#overview" onClick={() => setActiveNav('Overview')} aria-label="OpsFlow home">
@@ -190,7 +198,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
               ['Performance', '⌁'],
               ['Automations', '⚡'],
             ].map(([label, glyph]) => (
-              <button key={label} className={`nav-item ${activeNav === label ? 'active' : ''}`} type="button" onClick={() => { setActiveNav(label); if (label === 'Tasks') document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Exceptions') document.getElementById('exceptions')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Activity') document.getElementById('activity')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Performance') document.getElementById('performance')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Accounts') document.getElementById('accounts')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Automations') document.getElementById('automations')?.scrollIntoView({ behavior: 'smooth' }); if (label === 'Overview') window.scrollTo({ top: 0, behavior: 'smooth' }); }}>
+              <button key={label} className={`nav-item ${activeNav === label ? 'active' : ''}`} type="button" onClick={() => { setActiveNav(label); const target = ({ Tasks: 'tasks', Exceptions: 'exceptions', Activity: 'activity', Performance: 'performance', Accounts: 'accounts', Automations: 'automations' } as Record<string, string>)[label]; if (target) scrollToTarget(target); else scrollToTarget('overview'); }} aria-current={activeNav === label ? 'page' : undefined}>
                 <span className="nav-glyph">{glyph}</span><span>{label}</span>
                 {label === 'Exceptions' && <span className="nav-count">{summary.openExceptions}</span>}
               </button>
@@ -202,7 +210,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
           </div>
         </aside>
 
-        <main className="main-area" id="overview">
+        <main className="main-area" id="overview" tabIndex={-1} aria-label="OpsFlow workspace" >
           <header className="topbar">
             <div className="breadcrumb"><span>Workspace</span><span className="crumb-slash">/</span><strong>{activeNav}</strong></div>
             <div className="topbar-actions"><span className="system-status"><i /> Workspace connected</span><button className="icon-button notification-button" type="button" aria-label="Notifications are planned" title="Notifications are planned">♧<i /></button><span className="topbar-avatar">{initials(userEmail)}</span></div>
@@ -212,7 +220,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
             {workspaceError && <p className="workspace-error" role="alert">{workspaceError}</p>}
             <section className="welcome-row">
               <div><div className="eyebrow">{today.toUpperCase()} <span>·</span> SHARED WORKSPACE</div><h1>Operational overview <span className="wave">✳</span></h1><p className="page-subtitle">Review priorities, track exceptions, and keep work moving across your workspace.</p></div>
-              <div className="welcome-actions"><button className="primary-button" data-magnetic type="button" onClick={() => { setStatusFilter('all'); setDueFilter('all'); document.getElementById('tasks')?.scrollIntoView({ behavior: 'smooth' }); }}><span>＋</span> Review priorities</button></div>
+              <div className="welcome-actions"><button className="primary-button" data-magnetic type="button" onClick={() => { setStatusFilter('all'); setDueFilter('all'); scrollToTarget('tasks'); }}><span>＋</span> Review priorities</button></div>
             </section>
 
             <section className="metric-grid" aria-label="Operational summary">
