@@ -337,3 +337,9 @@ h1 { color: #f1f2f6; font: 600 clamp(25px,2.2vw,31px)/1.2 Manrope,sans-serif; le
 .exception-resolution strong { color:#d4f0dc; }
 .exception-resolved-meta { display:block; margin-top:5px; color:#83cda0; font:9px 'DM Mono',monospace; }
 @media(max-width:700px) { .exception-owner-button { padding:4px 6px; } }
+
+
+/* Unified task, exception, and account activity timeline */
+.activity-panel .panel-heading p { max-width: 420px; }
+.activity-copy strong { text-transform: none; }
+.activity-copy { overflow-wrap: anywhere; }
