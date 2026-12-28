@@ -243,4 +243,5 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Break down recorded changes by tasks, exceptions, accounts, and create/update/delete actions.
 - [x] Add a four-week activity visualization using real audit events only.
 - [x] Keep the dashboard explicit when there is no prior-period baseline or no recorded history.
-- [ ] Validate reporting calculations, CI, and GitHub Pages deployment.
+- [x] Validate rolling-period calculations, no-baseline behavior, production build, lint, and reliability tests.
+- [x] Deploy operational reporting to GitHub Pages (workflow run `52405580177`).
