@@ -167,7 +167,7 @@ export default function AuthApp() {
       let activityRows: Record<string, unknown>[] = [];
       let activityLoadError = '';
       try {
-        activityRows = await request<Record<string, unknown>[]>(active, 'operational_activity?select=id,entity_type,entity_id,entity_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(selected.id) + '&order=created_at.desc&limit=8');
+        activityRows = await request<Record<string, unknown>[]>(active, 'operational_activity?select=id,entity_type,entity_id,entity_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(selected.id) + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 60 * 86_400_000).toISOString()) + '&order=created_at.desc&limit=500');
       } catch {
         activityLoadError = 'Operational activity is unavailable until the unified activity migration is applied to this environment.';
       }
@@ -236,7 +236,7 @@ export default function AuthApp() {
     try {
       const active = await refreshSession(session);
       const rows = await request<Record<string, unknown>[]>(active,
-        'operational_activity?select=id,entity_type,entity_id,entity_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(workspace.id) + '&order=created_at.desc&limit=8');
+        'operational_activity?select=id,entity_type,entity_id,entity_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(workspace.id) + '&created_at=gte.' + encodeURIComponent(new Date(Date.now() - 60 * 86_400_000).toISOString()) + '&order=created_at.desc&limit=500');
       setAccountActivity(rows.map(toAccountActivity));
       setAccountActivityError('');
     } catch {
