@@ -374,3 +374,50 @@ h1 { color: #f1f2f6; font: 600 clamp(25px,2.2vw,31px)/1.2 Manrope,sans-serif; le
 .report-action-grid strong { color:var(--text,#ececf2); font:11px 'DM Mono',monospace; }
 .report-empty-note { margin:14px 0 0; color:var(--muted,#9298a6); font-size:10px; line-height:1.5; }
 @media(max-width:520px) { .report-summary { gap:6px; } .report-summary > div { padding:9px 7px; } .report-summary strong { font-size:19px; } .report-action-grid { gap:5px; } .report-action-grid span { padding:7px 6px; font-size:9px; } }
+
+
+/* Keyboard access and motion preferences */
+.skip-link {
+  position: fixed;
+  z-index: 1000;
+  top: 12px;
+  left: 12px;
+  padding: 11px 15px;
+  border: 1px solid var(--violet);
+  border-radius: 8px;
+  background: #171421;
+  color: var(--white);
+  transform: translateY(calc(-100% - 16px));
+  transition: transform .16s ease;
+}
+.skip-link:focus {
+  transform: translateY(0);
+}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+main:focus-visible {
+  outline: 2px solid var(--violet);
+  outline-offset: 3px;
+}
+#tasks,
+#exceptions,
+#activity,
+#performance,
+#accounts,
+#automations,
+#overview {
+  scroll-margin-top: 18px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    scroll-behavior: auto !important;
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
