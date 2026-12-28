@@ -223,3 +223,13 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Pass TypeScript/build, reliability tests, Oxlint, and Edge Function type-check (CI run `52404275302`).
 - [x] Build and deploy the updated site to GitHub Pages (run `52404275182`).
 - [ ] Keep migration application to hosted Supabase separate and unauthorized by this repository change.
+
+
+## Maintenance review — 2026-12-28 (unified operational activity)
+
+- [x] Add an append-only workspace-scoped activity ledger for task, exception, and account create/update/delete events.
+- [x] Capture actor attribution and changed-field snapshots; suppress no-op updates.
+- [x] Restrict timeline reads to workspace members and deny direct audit writes.
+- [x] Replace the account-only dashboard history with a unified chronological operational timeline.
+- [ ] Validate migration and pgTAP coverage in disposable Supabase, then confirm CI and Pages deployment.
+- [ ] Keep the migration unapplied to hosted Supabase pending a separate staging decision.
