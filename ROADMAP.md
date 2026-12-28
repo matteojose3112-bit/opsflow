@@ -12,6 +12,8 @@ Implementation status and hosted-environment validation are tracked separately. 
 
 ### Delivered application capabilities
 
+- [x] Keyboard skip navigation, visible focus states for interactive controls, semantic active navigation state, and reduced-motion-aware section navigation.
+
 - [x] React + TypeScript + Vite operations workspace deployed to GitHub Pages.
 - [x] Supabase email/password authentication and workspace membership loading.
 - [x] Workspace switching and role-aware task/exception access controls.
