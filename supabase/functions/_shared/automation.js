@@ -30,7 +30,7 @@ export function matchesConditions(eventType, conditions, payload) {
 }
 
 function isValidCalendarDate(value) {
-  if (typeof value !== "string" || !/^\\d{4}-\\d{2}-\\d{2}$/.test(value)) return false;
+  if (typeof value !== "string" || !/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/.test(value)) return false;
   const [year, month, day] = value.split("-").map(Number);
   if (year < 1 || month < 1 || month > 12 || day < 1) return false;
   const date = new Date(Date.UTC(year, month - 1, day));
@@ -56,8 +56,8 @@ export function validateAction(action) {
   if (action.owner !== undefined && (typeof action.owner !== "string" || action.owner.trim().length < 1 || action.owner.length > 120)) {
     throw new TypeError("Action owner must contain 1 to 120 characters.");
   }
-  if (action.due_date !== undefined && (typeof action.due_date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(action.due_date))) {
-    throw new TypeError("Action due_date must use YYYY-MM-DD.");
+  if (action.due_date !== undefined && !isValidCalendarDate(action.due_date)) {
+    throw new TypeError("Action due_date must be a real calendar date in YYYY-MM-DD format.");
   }
   if (action.type === "create_task") {
     if (action.status !== undefined && !["todo", "in_progress", "blocked", "done"].includes(action.status)) {
