@@ -59,7 +59,7 @@ jobs:
         run: |
           # Derive a one-run secret; no repository or hosted secret is required.
           WORKER_SECRET="$(openssl rand -hex 32)"
-          SERVICE_ROLE_KEY="$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\\(.*\\)"$/\\1/p')"
+          SERVICE_ROLE_KEY="$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')"
           if [ -z "$SERVICE_ROLE_KEY" ]; then
             echo "Could not read the disposable local Supabase service-role key."
             exit 1
@@ -67,7 +67,7 @@ jobs:
           # Mask ephemeral credentials before passing them to later steps.
           echo "::add-mask::$WORKER_SECRET"
           echo "::add-mask::$SERVICE_ROLE_KEY"
-          printf 'AUTOMATION_WORKER_SECRET=%s\\nSUPABASE_URL=http://kong:8000\\nSUPABASE_SERVICE_ROLE_KEY=%s\\n' "$WORKER_SECRET" "$SERVICE_ROLE_KEY" > supabase/.env.ci
+          printf 'AUTOMATION_WORKER_SECRET=%s\nSUPABASE_URL=http://kong:8000\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$WORKER_SECRET" "$SERVICE_ROLE_KEY" > supabase/.env.ci
           echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
           supabase functions serve automation-worker --env-file supabase/.env.ci > /tmp/automation-worker.log 2>&1 &
           WORKER_PID=$!
