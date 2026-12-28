@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import MouseEffects from './components/layout/MouseEffects';
 import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
 import { sampleData } from './data/sampleData';
-import { formatKpiValue, getDashboardSummary, isKpiOnTarget, isOverdue } from './lib/metrics';
+import { filterTasksByDueDate, formatKpiValue, getDashboardSummary, isKpiOnTarget, isOverdue } from './lib/metrics';
 import type { Account, AccountActivity, OperationalException, Task, TaskPriority, TaskStatus } from './types';
 import './App.css';
 
@@ -100,6 +100,7 @@ interface AppProps {
 function App({ initialAccounts, initialTasks, initialExceptions, initialAccountActivity, accountActivityError, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
+  const [dueFilter, setDueFilter] = useState<'all' | 'overdue' | 'today' | 'next7'>('all');
   const [activeNav, setActiveNav] = useState('Overview');
   const [accounts, setAccounts] = useState<Account[]>(initialAccounts);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
@@ -140,10 +141,10 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   const updateExceptionStatus = (exceptionId: string, status: OperationalException['status']) => {
     void onExceptionStatusChange(exceptionId, status).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the exception update.'));
   };
-  const visibleTasks = useMemo(() => tasks
+  const visibleTasks = useMemo(() => filterTasksByDueDate(tasks, dueFilter)
     .filter((task) => statusFilter === 'all' || task.status === statusFilter)
     .filter((task) => `${task.title} ${task.owner} ${accounts.find((account) => account.id === task.accountId)?.name ?? ''}`.toLowerCase().includes(query.toLowerCase()))
-    .sort((a, b) => Number(isOverdue(b)) - Number(isOverdue(a)) || statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)), [query, statusFilter, tasks, accounts]);
+    .sort((a, b) => Number(isOverdue(b)) - Number(isOverdue(a)) || statusOrder.indexOf(a.status) - statusOrder.indexOf(b.status)), [query, statusFilter, dueFilter, tasks, accounts]);
 
   const today = new Intl.DateTimeFormat('en', { weekday: 'long', month: 'long', day: 'numeric' }).format(new Date());
 
@@ -210,6 +211,9 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
                 <div className="panel-heading"><div><h2>Task overview</h2><p>Keep the team moving on what matters.</p></div><button className="text-button" type="button" onClick={()=>setStatusFilter('all')}>View all tasks <span>↗</span></button></div>
                 <div className="task-filters" role="group" aria-label="Filter tasks">
                   {([['all','All tasks'],['in_progress','In progress'],['todo','To do'],['blocked','Blocked']] as const).map(([value,label])=><button key={value} className={statusFilter===value?'selected':''} type="button" onClick={()=>setStatusFilter(value)}>{label}{value==='all'&&<span>{summary.totalTasks}</span>}</button>)}
+                </div>
+                <div className="task-due-filters" role="group" aria-label="Filter tasks by due date">
+                  {([['all','Any date'],['overdue','Overdue'],['today','Due today'],['next7','Next 7 days']] as const).map(([value,label])=><button key={value} className={dueFilter===value?'selected':''} type="button" onClick={()=>setDueFilter(value)}>{label}</button>)}
                 </div>
                 <label className="search-field"><span>⌕</span><input value={query} onChange={(event)=>setQuery(event.target.value)} placeholder="Search tasks or owners..." aria-label="Search tasks or owners" /><kbd>⌘ K</kbd></label>
                 <div className="task-list">{visibleTasks.map(task=><TaskRow key={task.id} task={task} accounts={accounts} onStatusChange={updateTaskStatus} canEdit={role !== 'viewer'} />)}{visibleTasks.length===0&&<div className="empty-state">No tasks match that search. Try another keyword.</div>}</div>
