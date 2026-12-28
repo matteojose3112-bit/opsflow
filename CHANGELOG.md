@@ -1,3 +1,12 @@
+## 2026-12-28 — Accessibility and motion preferences
+
+- Added a keyboard-accessible skip link to the main workspace content.
+- Added explicit visible focus styling for buttons, links, form fields, selects, textareas, and the main content target.
+- Exposed the active workspace navigation item with an accessible current-page state.
+- Made section navigation respect the operating system's reduced-motion preference.
+- Added reduced-motion CSS safeguards for animations, transitions, and scrolling.
+- No hosted Supabase schema, worker, secrets, scheduler, or production data were changed.
+
 ## 2026-12-28 — Portfolio documentation and release-status reconciliation
 
 - Reconciled the roadmap with the delivered task, exception, account, activity, reporting, and automation capabilities.
