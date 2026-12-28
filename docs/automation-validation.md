@@ -97,12 +97,12 @@ Run these checks against the local function and disposable database:
 - A non-admin cannot create, edit, or delete rules.
 - A condition mismatch creates a skipped run and no domain action.
 - An invalid or unsupported action fails safely and does not create a domain record.
-- Repeating an action with the same event/rule/action identity does not create a duplicate.
+- Repeating an action with the same event/rule/action identity and unchanged payload does not create a duplicate; changing that payload on retry is rejected for manual review.
 - Force an event lease to expire, reclaim it, and confirm the prior worker token cannot execute actions, complete, or fail the event.
 - A failed attempt is rescheduled with a bounded delay; exhausted attempts become terminal.
 - An automation-created exception does not recursively emit another `exception.created` event.
 
-The pgTAP suite and Node tests cover core permission, claim, validation, idempotency, and exception-loop-prevention behavior. This manual pass adds the end-to-end function invocation and UI checks. Record any uncovered case as a test before treating the worker as ready.
+The pgTAP suite and Node tests cover core permission, claim, validation, idempotency, action-payload immutability, and exception-loop-prevention behavior. This manual pass adds the end-to-end function invocation and UI checks. Record any uncovered case as a test before treating the worker as ready.
 
 ## 5. Hosted staging gate (not production)
 
@@ -127,7 +127,7 @@ Automation is ready for a controlled staging pilot only when:
 - The local end-to-end trigger → outbox → worker → action → run-history flow passes.
 - Authentication failures and invalid requests are rejected.
 - Workspace and role boundaries are verified with separate test identities.
-- Retries and repeated invocations do not duplicate actions.
+- Retries and repeated invocations do not duplicate actions or silently accept changed action payloads.
 - Failure and terminal-retry behavior is observable in run history.
 - No production project, production data, or production secrets were involved.
 
