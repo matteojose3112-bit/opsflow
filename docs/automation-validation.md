@@ -62,6 +62,17 @@ supabase functions serve automation-worker --env-file supabase/.env.local
 
 The function is served locally at `http://127.0.0.1:54321/functions/v1/automation-worker`.
 
+Export the local worker secret in the shell where you will run the smoke test, then prepare exactly one pending event by using the local app as described below. Keep the secret in your local environment; do not paste it into chat or commit it.
+
+Run the HTTP-level checks:
+
+```bash
+export AUTOMATION_WORKER_SECRET='[your-local-random-secret]'
+npm run test:automation-worker
+```
+
+The script checks missing/wrong-secret rejection, method and payload validation, one successful event-processing invocation, and a second invocation that must not reclaim the completed event. It assumes the disposable queue has exactly one pending event and no unrelated work. The script does not create the event or verify UI rendering; those remain explicit manual checks below. An assertion failure means stop and inspect the local worker and database before proceeding.
+
 ## 3. Exercise a complete automation
 
 Use only a disposable local workspace and synthetic data.
