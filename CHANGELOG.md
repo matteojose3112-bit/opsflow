@@ -1,5 +1,11 @@
 # Changelog
 
+
+## 2026-12-28 — Local automation validation command fix
+
+- Corrected the local worker `curl` example to use valid shell line continuations, so the documented manual invocation can be copied and run as written.
+- Documentation-only change; no hosted Supabase resources or secrets were changed.
+
 ## 2026-12-28 — Automation calendar-date database regression
 
 ### Validation
