@@ -38,6 +38,8 @@ The local database test command applies the repository migrations to the disposa
 
 Confirm that all database tests pass, including the regression assertion that an automation-created exception does not enqueue another `exception.created` event. If a migration or test fails, stop here and fix it before deploying any function.
 
+The `Automation worker integration` GitHub Actions workflow now performs this database pass against a disposable local stack, creates one synthetic task-status event, serves the Edge Function locally with a random per-run secret, exercises the HTTP contract and repeat invocation, and verifies the persisted task and successful run. It uses no repository secrets and never connects to hosted Supabase. This CI check covers the task-status happy path; exception/account triggers and controlled failure/retry scenarios remain separate coverage work.
+
 ## 2. Start the local application and worker
 
 In a separate terminal, copy the local API URL and anon/publishable key from `supabase status` into the untracked `.env.local` file using the names in `.env.example`. Start the app:
