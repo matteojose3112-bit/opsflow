@@ -219,5 +219,7 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Add resolution notes, authenticated resolver attribution, and resolution timestamps.
 - [x] Require a non-empty note when resolving and clear active resolution metadata when reopening.
 - [x] Add pgTAP coverage for persistence, resolver attribution, viewer write denial, non-member isolation, reopening, and missing-note rejection.
-- [ ] Validate the migration/test suite, CI, and Pages deployment in disposable infrastructure.
+- [x] Pass the disposable Supabase migration/pgTAP suite (run `52404146409`).
+- [x] Pass TypeScript/build, reliability tests, Oxlint, and Edge Function type-check (CI run `52404275302`).
+- [x] Build and deploy the updated site to GitHub Pages (run `52404275182`).
 - [ ] Keep migration application to hosted Supabase separate and unauthorized by this repository change.
