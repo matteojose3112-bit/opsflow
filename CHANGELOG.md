@@ -1,3 +1,9 @@
+## 2026-12-28 — Exception and account automation worker integration
+
+- Extended the disposable Edge Function integration to process `exception.created`, `exception.status_changed`, and `account.health_changed` events.
+- Verified exception-triggered task creation, account-triggered exception creation, execution history, idempotent repeat invocation, and prevention of recursive events from automation-created exceptions.
+- The same disposable workflow also validates unsupported-action failure, safe error history, and repeat retry attempts. No hosted Supabase project or credentials are used.
+
 ## 2026-12-28 — Disposable worker failure and retry integration
 
 - Added an isolated synthetic workspace and unsupported-action fixture to exercise the real Edge Function failure path.
