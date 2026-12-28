@@ -238,3 +238,14 @@ No hosted Supabase project, schema, user data, or credentials were accessed or c
 - [ ] Capture and commit portfolio screenshots under `docs/screenshots/`.
 
 The automation migrations remain unapplied to the hosted project. The Edge Function worker, worker secret, and scheduler remain undeployed/unconfigured. KPI and recent-activity sample data must not be presented as live reporting.
+
+
+## Maintenance review — 2026-12-28 (documentation and hosted-state alignment)
+
+- [x] Reconcile the shared-storage guide with the confirmed 2026-12-27 hosted setup: the first three workspace, ownership-security, and account migrations are applied; the initial owner workspace exists and sign-in/dashboard loading were smoke-tested.
+- [x] Update the migration inventory to show all three automation migrations merged to `main` but not applied to hosted Supabase.
+- [x] Document the implemented trusted worker and Automation Center without implying hosted activation.
+- [x] Preserve the outstanding hosted role/isolation, account CRUD, and session-security validation gates.
+- [ ] Complete disposable local end-to-end automation validation before considering a separately authorized staging pilot.
+
+No hosted Supabase schema, Edge Function, secret, scheduler, production data, or credentials were changed.
