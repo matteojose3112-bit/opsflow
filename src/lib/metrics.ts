@@ -84,3 +84,37 @@ export function filterTasksByDueDate(tasks: Task[], filter: TaskDueFilter, today
     return task.dueDate >= todayKey && task.dueDate <= nextWeekKey;
   });
 }
+
+
+export type ExceptionStatusFilter = 'all' | 'open' | 'investigating' | 'resolved';
+export type ExceptionSeverityFilter = 'all' | 'critical' | 'high' | 'medium' | 'low';
+
+const exceptionSeverityOrder: Record<OperationalException['severity'], number> = {
+  critical: 0,
+  high: 1,
+  medium: 2,
+  low: 3,
+};
+
+export function filterAndSortExceptions(
+  exceptions: OperationalException[],
+  status: ExceptionStatusFilter = 'all',
+  severity: ExceptionSeverityFilter = 'all',
+  query = '',
+): OperationalException[] {
+  const normalizedQuery = query.trim().toLowerCase();
+  return exceptions
+    .filter((item) => status === 'all' || item.status === status)
+    .filter((item) => severity === 'all' || item.severity === severity)
+    .filter((item) => !normalizedQuery || `${item.title} ${item.description} ${item.owner}`.toLowerCase().includes(normalizedQuery))
+    .sort((a, b) => exceptionSeverityOrder[a.severity] - exceptionSeverityOrder[b.severity]
+      || (Date.parse(a.createdAt) || Number.MAX_SAFE_INTEGER) - (Date.parse(b.createdAt) || Number.MAX_SAFE_INTEGER));
+}
+
+export function getExceptionAgeDays(createdAt: string, today = new Date()): number {
+  const created = new Date(createdAt);
+  if (!Number.isFinite(created.getTime())) return 0;
+  const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const startOfCreatedDay = new Date(created.getFullYear(), created.getMonth(), created.getDate()).getTime();
+  return Math.max(0, Math.floor((startOfToday - startOfCreatedDay) / 86_400_000));
+}
