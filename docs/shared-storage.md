@@ -46,7 +46,7 @@ The account migration preserves existing task/exception account references by ad
 
 The automation implementation is merged to `main`. It includes workspace-scoped rules, a private transactional event outbox, execution history, a trusted Supabase Edge Function worker, atomic claims, expiring leases with stale-worker fencing, bounded retries, idempotent internal actions, and the Automation Center UI. Owners/admins manage rules; workspace members can inspect run history. The worker supports only the allowlisted internal actions to create tasks and exceptions.
 
-**Hosted automation is not active.** The three automation migrations have not been applied to hosted Supabase; the Edge Function is not deployed, no worker secret is configured, and no scheduler is active. Follow `docs/automation-validation.md` to complete disposable local end-to-end validation first. Any hosted staging migration, function deployment, secret configuration, or scheduler setup requires a separate confirmed staging project and explicit authorization.
+**Hosted automation is not active.** The four automation migrations have not been applied to hosted Supabase; the Edge Function is not deployed, no worker secret is configured, and no scheduler is active. Follow `docs/automation-validation.md` to complete disposable local end-to-end validation first. Any hosted staging migration, function deployment, secret configuration, or scheduler setup requires a separate confirmed staging project and explicit authorization.
 
 ## Local development
 
@@ -124,7 +124,7 @@ Within a browser tab, concurrent requests that encounter the same expiring refre
 
 ### Still requires hosted validation
 
-- [ ] Obtain explicit authorization before applying the three pending automation migrations to a confirmed hosted staging project.
+- [ ] Obtain explicit authorization before applying the four pending automation migrations to a confirmed hosted staging project.
 - [ ] Verify anonymous requests cannot read or modify workspace data.
 - [ ] Verify owner, admin, member, viewer, and non-member access using distinct hosted test identities.
 - [ ] Verify direct API attempts to change `owner_id`, self-promote, promote another member, or remove/change the owner membership are denied.
