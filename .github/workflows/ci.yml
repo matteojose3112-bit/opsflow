@@ -32,5 +32,7 @@ jobs:
         uses: denoland/setup-deno@v2
         with:
           deno-version: v2.x
+      - name: Test automation validation helpers
+        run: deno test supabase/functions/_shared/automation.test.js
       - name: Type-check automation Edge Function
         run: deno check supabase/functions/automation-worker/index.ts
