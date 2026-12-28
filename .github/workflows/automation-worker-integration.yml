@@ -56,10 +56,8 @@ jobs:
             --file supabase/tests/automation_worker_http_fixture.sql
 
       - name: Start local automation Edge Function
-        env:
-          AUTOMATION_WORKER_SECRET: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          # Derive a one-run secret; do not use or store any hosted credential.
+          # Derive a one-run secret; no repository or hosted secret is required.
           WORKER_SECRET="$(openssl rand -hex 32)"
           printf 'AUTOMATION_WORKER_SECRET=%s\n' "$WORKER_SECRET" > supabase/.env.ci
           echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
