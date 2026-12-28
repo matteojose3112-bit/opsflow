@@ -17,7 +17,7 @@ function initials(name: string) {
 }
 
 function describeAccountChanges(changes: Record<string, unknown>) {
-  const labels: Record<string, string> = { name: 'Name', industry: 'Industry', owner: 'Owner', health: 'Health' };
+  const labels: Record<string, string> = { name: 'Name', title: 'Title', industry: 'Industry', status: 'Status', priority: 'Priority', severity: 'Severity', owner: 'Owner', health: 'Health', due_date: 'Due date', account_id: 'Linked account', resolution_note: 'Resolution note' };
   return Object.entries(changes).slice(0, 3).map(([field, value]) => {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       const transition = value as Record<string, unknown>;
