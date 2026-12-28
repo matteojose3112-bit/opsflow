@@ -1,3 +1,12 @@
+## 2026-12-28 — Unified operational activity timeline
+
+- Added an append-only workspace audit ledger for task, exception, and account creation, meaningful updates, and deletion snapshots.
+- Recorded authenticated actor IDs and field-level old/new values; no-op updates do not create timeline noise.
+- Workspace members can read the feed; authenticated users cannot directly insert, modify, or delete audit records.
+- Replaced the account-only dashboard history with a combined chronological operational activity timeline and refresh it after task, exception, and account mutations.
+- Added disposable pgTAP coverage for all three entity types, actor attribution, no-op suppression, workspace isolation, and immutability.
+- Migration is repository/CI-only and has not been applied to hosted Supabase.
+
 ## 2026-12-28 — Persistent exception ownership and resolution notes
 
 - Added a workspace-scoped migration for exception resolution notes and resolved-at / resolved-by metadata.
