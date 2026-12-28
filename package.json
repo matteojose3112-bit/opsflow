@@ -8,7 +8,8 @@
     "build": "tsc -b && vite build",
     "lint": "oxlint",
     "preview": "vite preview",
-    "test": "node --experimental-strip-types --test"
+    "test": "node --experimental-strip-types --test",
+    "test:automation-worker": "node scripts/test-automation-worker.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
