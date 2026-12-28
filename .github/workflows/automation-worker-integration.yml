@@ -53,7 +53,7 @@ jobs:
         run: |
           psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
             --set ON_ERROR_STOP=1 \
-            --file supabase/tests/automation_worker_http_fixture.sql
+            --file supabase/fixtures/automation_worker_http_fixture.sql
 
       - name: Start local automation Edge Function
         run: |
