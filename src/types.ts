@@ -68,6 +68,9 @@ export interface OperationalException {
   dueDate?: string;
   accountId?: string;
   taskId?: string;
+  resolutionNote?: string;
+  resolvedAt?: string;
+  resolvedBy?: string;
 }
 
 export interface OpsFlowData {
