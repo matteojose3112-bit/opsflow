@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import MouseEffects from './components/layout/MouseEffects';
 import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
-import { filterAndSortExceptions, filterTasksByDueDate, getDashboardSummary, getExceptionAgeDays, getOperationalMetrics, isOverdue } from './lib/metrics';
+import { filterAndSortExceptions, filterTasksByDueDate, getDashboardSummary, getExceptionAgeDays, getOperationalMetrics, getOperationalReport, isOverdue } from './lib/metrics';
 import type { Account, AccountActivity, OperationalException, Task, TaskPriority, TaskStatus } from './types';
 import './App.css';
 
@@ -115,6 +115,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   useEffect(() => setAccountActivity(initialAccountActivity), [initialAccountActivity]);
   const summary = useMemo(() => getDashboardSummary({ accounts, tasks, exceptions }), [accounts, tasks, exceptions]);
   const performance = useMemo(() => getOperationalMetrics(tasks, exceptions, accounts), [tasks, exceptions, accounts]);
+  const operationalReport = useMemo(() => getOperationalReport(accountActivity), [accountActivity]);
   const updateTaskStatus = (taskId: string, status: TaskStatus) => {
     void onTaskStatusChange(taskId, status).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the task update.'));
   };
@@ -245,6 +246,25 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
                 </div>
                 <div className="performance-footer"><span>Source: current workspace records</span><span className="live-dot" /> No sample targets</div>
               </article>
+
+              <article className="panel report-panel" id="reporting">
+                <div className="panel-heading"><div><h2>Operational reporting</h2><p>Recorded workspace activity over the last 30 days, compared with the preceding 30 days.</p></div><span className="automation-count">{operationalReport.current30Days} events</span></div>
+                {accountActivityError
+                  ? <div className="empty-state">Reporting is unavailable until operational activity data can be loaded.</div>
+                  : <><div className="report-summary">
+                    <div><span>Last 30 days</span><strong>{operationalReport.current30Days}</strong><small>recorded changes</small></div>
+                    <div><span>Previous 30 days</span><strong>{operationalReport.previous30Days}</strong><small>recorded changes</small></div>
+                    <div><span>Change</span><strong className={operationalReport.changeCount > 0 ? 'report-positive' : operationalReport.changeCount < 0 ? 'report-negative' : ''}>{operationalReport.changeCount > 0 ? '+' : ''}{operationalReport.changeCount}</strong><small>{operationalReport.changePercent === null ? 'No prior-period baseline' : (operationalReport.changePercent > 0 ? '+' : '') + operationalReport.changePercent + '% vs prior period'}</small></div>
+                  </div>
+                  <div className="report-weekly"><div className="report-section-title"><strong>Weekly activity</strong><span>Last 28 days</span></div>
+                    <div className="report-bars">{operationalReport.weeklyActivity.map(week => <div className="report-bar-column" key={week.label}><div className="report-bar-stack" title={week.total + ' recorded events'}><i className="report-bar-task" style={{height: (week.total ? week.task / Math.max(1, ...operationalReport.weeklyActivity.map(item => item.total)) * 100 : 0) + '%'}}/><i className="report-bar-exception" style={{height: (week.total ? week.exception / Math.max(1, ...operationalReport.weeklyActivity.map(item => item.total)) * 100 : 0) + '%'}}/><i className="report-bar-account" style={{height: (week.total ? week.account / Math.max(1, ...operationalReport.weeklyActivity.map(item => item.total)) * 100 : 0) + '%'}}/></div><strong>{week.total}</strong><span>{week.label}</span></div>)}</div>
+                    <div className="report-legend"><span><i className="report-bar-task"/>Tasks {operationalReport.entityBreakdown.task}</span><span><i className="report-bar-exception"/>Exceptions {operationalReport.entityBreakdown.exception}</span><span><i className="report-bar-account"/>Accounts {operationalReport.entityBreakdown.account}</span></div>
+                  </div>
+                  <div className="report-actions"><div className="report-section-title"><strong>Change types · last 30 days</strong></div><div className="report-action-grid"><span>Created <strong>{operationalReport.actionBreakdown.created}</strong></span><span>Updated <strong>{operationalReport.actionBreakdown.updated}</strong></span><span>Deleted <strong>{operationalReport.actionBreakdown.deleted}</strong></span></div></div>
+                  {operationalReport.current30Days === 0 && <p className="report-empty-note">No changes have been recorded in the last 30 days. Historical reporting begins when the operational activity migration is enabled.</p>}
+                  </>}
+                <div className="performance-footer"><span>Source: append-only operational activity</span><span>60-day lookback · no sample data</span></div>
+              </article>
             </section>
 
             <section className="bottom-grid">
@@ -279,7 +299,7 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
                   ? <div className="empty-state">{accountActivityError}</div>
                   : accountActivity.length === 0
                     ? <div className="empty-state">No operational changes recorded yet. Task, exception, and account activity will appear here.</div>
-                    : <div className="activity-list">{accountActivity.map((activity,index)=><div className="activity-row" key={activity.id}>
+                    : <div className="activity-list">{accountActivity.slice(0, 8).map((activity,index)=><div className="activity-row" key={activity.id}>
                       <span className={`activity-marker activity-marker-${index % 4}`}>{activity.action==='created'?'＋':activity.action==='deleted'?'×':'↻'}</span>
                       <div className="activity-copy">
                         <strong>{activity.entityType.charAt(0).toUpperCase() + activity.entityType.slice(1)} {activity.action}: {activity.entityName}</strong>
