@@ -89,7 +89,11 @@ jobs:
           fi
 
       - name: Exercise worker HTTP contract and idempotent repeat
-        run: npm run test:automation-worker
+        run: |
+          npm run test:automation-worker || {
+            cat /tmp/automation-worker.log
+            exit 1
+          }
 
       - name: Verify persisted action and execution history
         run: |
