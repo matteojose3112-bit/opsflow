@@ -93,7 +93,9 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Configure business-specific KPI targets and reporting windows only after owners define them.
 - [ ] Add historical operational trends and comparisons.
 - [ ] Make operational rules configurable.
-- [ ] Improve exception prioritization, assignment, and resolution workflows.
+- [x] Add exception queue filters for status, severity, and text search; sort by severity then oldest creation date.
+- [x] Show exception age and available due dates alongside inline status updates.
+- [ ] Add persistent exception assignment and resolution notes after the data model and role policy are defined.
 - [ ] Add useful audit history for shared changes.
 
 ## Phase 4 — APIs and integrations
@@ -198,3 +200,14 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Add regression coverage for formulas, denominators, critical exceptions, account risk, and empty workspaces.
 - [ ] Confirm CI and Pages deployment for this increment.
 - [ ] Define business-owned KPI targets and historical reporting windows before introducing target attainment or trend claims.
+
+
+## Maintenance review — 2026-12-28 (exception queue)
+
+- [x] Replace the three-item attention preview with a full exception management queue.
+- [x] Add status, severity, and text filters with a clear-filters action.
+- [x] Sort critical/high/medium/low exceptions, oldest first within each severity.
+- [x] Show age from the recorded creation timestamp and any stored due date.
+- [x] Preserve existing role-based status editing; viewers remain read-only.
+- [ ] Validate CI and Pages deployment for this increment.
+- [ ] Keep assignment and resolution notes out of scope until persistent fields and authorization rules are designed.
