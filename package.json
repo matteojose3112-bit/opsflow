@@ -9,7 +9,7 @@
     "lint": "oxlint",
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test",
-    "test:automation-worker": "node scripts/test-automation-worker.mjs"
+    "test:automation-worker": "node scripts/automation-worker-smoke.mjs"
   },
   "dependencies": {
     "react": "^19.3.1",
