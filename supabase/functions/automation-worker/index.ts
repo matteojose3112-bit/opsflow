@@ -1,4 +1,4 @@
-import { matchesConditions, validateAction } from "../_shared/automation.js";
+import { matchesConditions, parseWorkerRequestBody, safeWorkerError, validateAction } from "../_shared/automation.js";
 
 const MAX_ATTEMPTS = 5;
 const LEASE_SECONDS = 120;
@@ -26,11 +26,6 @@ function jsonResponse(status: number, body: Record<string, unknown>): Response {
     status,
     headers: { "content-type": "application/json; charset=utf-8" },
   });
-}
-
-function safeError(error: unknown): string {
-  const message = error instanceof Error ? error.message : "Automation processing failed.";
-  return message.replace(/[\r\n\t]+/g, " ").slice(0, 500);
 }
 
 function sameSecret(left: string, right: string): boolean {
@@ -129,7 +124,7 @@ async function processEvent(client: ReturnType<typeof createSupabaseClient>, eve
       }
       await client.saveRun(event, rule, runKey, "succeeded", event.attempt_count, { actions: results });
     } catch (error) {
-      await client.saveRun(event, rule, runKey, "failed", event.attempt_count, { actions: results }, safeError(error));
+      await client.saveRun(event, rule, runKey, "failed", event.attempt_count, { actions: results }, safeWorkerError(error));
       throw error;
     }
   }
@@ -147,18 +142,17 @@ Deno.serve(async (request) => {
   }
   if (!sameSecret(suppliedSecret, workerSecret)) return jsonResponse(401, { error: "Unauthorized." });
 
-  let batchSize = 10;
+  let body: unknown;
   try {
-    const body = await request.json().catch(() => ({}));
-    if (body && body.batch_size !== undefined) {
-      if (!Number.isInteger(body.batch_size) || body.batch_size < 1 || body.batch_size > 25) {
-        return jsonResponse(400, { error: "batch_size must be an integer from 1 to 25." });
-      }
-      batchSize = body.batch_size;
-    }
+    body = await request.json();
   } catch {
     return jsonResponse(400, { error: "Invalid request body." });
   }
+  const parsedBody = parseWorkerRequestBody(body);
+  if (!parsedBody.ok) {
+    return jsonResponse(400, { error: "Body must be an object containing only batch_size (an integer from 1 to 25)." });
+  }
+  const batchSize = parsedBody.batchSize;
 
   const client = createSupabaseClient(supabaseUrl, serviceKey);
   let events: AutomationEvent[];
@@ -169,7 +163,8 @@ Deno.serve(async (request) => {
       p_max_attempts: MAX_ATTEMPTS,
     });
   } catch (error) {
-    return jsonResponse(502, { error: safeError(error) });
+    console.error("Automation event claim failed", { errorName: error instanceof Error ? error.name : "UnknownError" });
+    return jsonResponse(502, { error: "Automation storage request failed." });
   }
 
   let processed = 0;
@@ -185,13 +180,14 @@ Deno.serve(async (request) => {
       if (completed !== true) throw new Error("Event lease was lost before completion.");
       processed += 1;
     } catch (error) {
+      console.error("Automation event processing failed", { eventId: event.id, workspaceId: event.workspace_id, errorName: error instanceof Error ? error.name : "UnknownError" });
       failed += 1;
       try {
         await client.rpc("fail_automation_event", {
           p_workspace_id: event.workspace_id,
           p_event_id: event.id,
           p_lease_token: event.lease_token,
-          p_error: safeError(error),
+          p_error: safeWorkerError(error),
           p_retry_seconds: Math.min(3600, 30 * 2 ** Math.max(0, event.attempt_count - 1)),
           p_max_attempts: MAX_ATTEMPTS,
         });
