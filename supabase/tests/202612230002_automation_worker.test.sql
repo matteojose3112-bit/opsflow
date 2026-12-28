@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(14);
+select extensions.plan(15);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -112,15 +112,29 @@ select extensions.throws_ok(
   'stale worker cannot execute an action after lease recovery'
 );
 
+select extensions.throws_ok(
+  $select public.execute_automation_action(
+    '71000000-0000-4000-8000-000000000001',
+    current_setting('test.worker_event_id')::uuid,
+    (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
+    current_setting('test.worker_rule_id')::uuid,
+    0,
+    '{"type":"create_task","title":"Invalid date action","due_date":"2025-02-29"}'::jsonb
+  )$,
+  '22008',
+  null,
+  'database action RPC rejects impossible calendar dates'
+);
+
 select extensions.lives_ok(
-  $$select public.execute_automation_action(
+  $select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Automation follow-up"}'::jsonb
-  )$$,
+  )$,
   'trusted worker can execute an allowlisted action'
 );
 select extensions.lives_ok(
