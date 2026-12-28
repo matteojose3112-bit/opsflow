@@ -5,12 +5,16 @@ on:
     paths:
       - "supabase/**"
       - "scripts/automation-worker-smoke.mjs"
+      - "scripts/automation-worker-retry-smoke.mjs"
+      - "package.json"
       - ".github/workflows/automation-worker-integration.yml"
   push:
     branches: [main]
     paths:
       - "supabase/**"
       - "scripts/automation-worker-smoke.mjs"
+      - "scripts/automation-worker-retry-smoke.mjs"
+      - "package.json"
       - ".github/workflows/automation-worker-integration.yml"
 
 permissions:
