@@ -5,6 +5,7 @@
 - Reporting uses append-only audit events only; invalid timestamps are ignored and no sample data or fabricated trends are used.
 - Increased the activity query lookback to 60 days (up to 500 events) and kept the visible timeline concise.
 - Historical reporting begins when the operational activity migration is enabled.
+- Validation passed: CI run `52405580211`; GitHub Pages deployment run `52405580177`.
 
 ## 2026-12-28 — Unified operational activity timeline
 
