@@ -1,3 +1,12 @@
+## 2026-12-28 — Workspace account audit history
+
+- Added an append-only `account_activity` table and trigger that records account creation, meaningful field changes, and deletion snapshots.
+- Audit entries retain the authenticated actor and only the changed old/new values; no-op updates are ignored.
+- Workspace members can read their own workspace audit history, while direct insert/update/delete access is denied.
+- Connected the dashboard's activity panel to live audit rows and refreshes it after account mutations. If the migration is not present in an environment, the rest of the workspace remains usable and the panel explains why history is unavailable.
+- Added pgTAP coverage for audit snapshots, actor attribution, no-op suppression, viewer access, and non-member isolation.
+- The migration is local/CI-tested only; no hosted Supabase schema was changed.
+
 ## 2026-12-28 — Exception and account automation worker integration
 
 - Extended the disposable Edge Function integration to process `exception.created`, `exception.status_changed`, and `account.health_changed` events.
