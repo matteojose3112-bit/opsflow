@@ -44,3 +44,26 @@ export function formatKpiValue(kpi: Kpi): string {
   if (kpi.unit === 'currency') return new Intl.NumberFormat(undefined, { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(kpi.value);
   return kpi.value.toLocaleString();
 }
+
+export type TaskDueFilter = 'all' | 'overdue' | 'today' | 'next7';
+
+function localDateKey(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+  return `${year}-${month}-${day}`;
+}
+
+export function filterTasksByDueDate(tasks: Task[], filter: TaskDueFilter, today = new Date()): Task[] {
+  if (filter === 'all') return tasks;
+  const todayKey = localDateKey(today);
+  const nextWeek = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 7);
+  const nextWeekKey = localDateKey(nextWeek);
+
+  return tasks.filter((task) => {
+    if (task.status === 'done') return false;
+    if (filter === 'overdue') return task.dueDate < todayKey;
+    if (filter === 'today') return task.dueDate === todayKey;
+    return task.dueDate >= todayKey && task.dueDate <= nextWeekKey;
+  });
+}
