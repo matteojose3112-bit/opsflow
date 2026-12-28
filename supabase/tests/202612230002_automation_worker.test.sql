@@ -113,28 +113,28 @@ select extensions.throws_ok(
 );
 
 select extensions.throws_ok(
-  $select public.execute_automation_action(
+  $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Invalid date action","due_date":"2025-02-29"}'::jsonb
-  )$,
+  )$$,
   '22008',
   null,
   'database action RPC rejects impossible calendar dates'
 );
 
 select extensions.lives_ok(
-  $select public.execute_automation_action(
+  $$select public.execute_automation_action(
     '71000000-0000-4000-8000-000000000001',
     current_setting('test.worker_event_id')::uuid,
     (select lease_token from public.automation_events where id = current_setting('test.worker_event_id')::uuid),
     current_setting('test.worker_rule_id')::uuid,
     0,
     '{"type":"create_task","title":"Automation follow-up"}'::jsonb
-  )$,
+  )$$,
   'trusted worker can execute an allowlisted action'
 );
 select extensions.lives_ok(
