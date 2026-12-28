@@ -35,6 +35,7 @@ The local database test command applies the repository migrations to the disposa
 5. `202612230002_automation_worker.sql`
 6. `202612230003_automation_lease_ownership.sql`
 7. `202612280001_automation_exception_loop_guard.sql`
+8. `202612280002_account_activity_audit.sql`
 
 Confirm that all database tests pass, including the regression assertion that an automation-created exception does not enqueue another `exception.created` event. If a migration or test fails, stop here and fix it before deploying any function.
 
