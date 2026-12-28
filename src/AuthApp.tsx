@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import App from './App';
 import type { AutomationRule, AutomationRun } from './components/automation/AutomationCenter';
-import type { Account, OperationalException, Task, TaskStatus } from './types';
+import type { Account, AccountActivity, OperationalException, Task, TaskStatus } from './types';
 import './AuthApp.css';
 import { confirmSingleUpdatedRow } from './lib/mutationResponse.js';
 import { loadSession, saveSession, type Session } from './lib/sessionStorage.js';
@@ -56,6 +56,20 @@ function toAccount(row: Record<string, unknown>): Account {
   };
 }
 
+function toAccountActivity(row: Record<string, unknown>): AccountActivity {
+  return {
+    id: String(row.id),
+    accountId: String(row.account_id),
+    accountName: String(row.account_name),
+    action: row.action as AccountActivity['action'],
+    actorId: row.actor_id ? String(row.actor_id) : undefined,
+    changedFields: row.changed_fields && typeof row.changed_fields === 'object'
+      ? row.changed_fields as Record<string, unknown>
+      : {},
+    createdAt: String(row.created_at),
+  };
+}
+
 function toTask(row: Record<string, unknown>): Task {
   return {
     id: String(row.id), title: String(row.title), description: String(row.description ?? ''),
@@ -85,6 +99,8 @@ export default function AuthApp() {
   const [workspaces, setWorkspaces] = useState<Workspace[]>([]);
   const [accounts, setAccounts] = useState<Account[]>([]);
   const [accountsError, setAccountsError] = useState('');
+  const [accountActivity, setAccountActivity] = useState<AccountActivity[]>([]);
+  const [accountActivityError, setAccountActivityError] = useState('');
   const [tasks, setTasks] = useState<Task[]>([]);
   const [exceptions, setExceptions] = useState<OperationalException[]>([]);
   const [loadingWorkspace, setLoadingWorkspace] = useState(false);
@@ -99,7 +115,7 @@ export default function AuthApp() {
         await fetch(supabaseUrl + '/auth/v1/logout', { method: 'POST', headers: { apikey: publishableKey, Authorization: 'Bearer ' + session.access_token } });
       } catch { /* Clear local session even if the network is unavailable. */ }
     }
-    saveSession(null); setSession(null); setWorkspace(null); setWorkspaces([]); setAccounts([]); setAccountsError(''); setTasks([]); setExceptions([]);
+    saveSession(null); setSession(null); setWorkspace(null); setWorkspaces([]); setAccounts([]); setAccountsError(''); setAccountActivity([]); setAccountActivityError(''); setTasks([]); setExceptions([]);
   }, [session]);
 
   const refreshSession = useCallback(async (current: Session) => {
@@ -144,9 +160,17 @@ export default function AuthApp() {
       } catch (cause) {
         accountLoadError = cause instanceof Error ? cause.message : 'Could not load workspace accounts.';
       }
+      let activityRows: Record<string, unknown>[] = [];
+      let activityLoadError = '';
+      try {
+        activityRows = await request<Record<string, unknown>[]>(active, 'account_activity?select=id,account_id,account_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(selected.id) + '&order=created_at.desc&limit=8');
+      } catch {
+        activityLoadError = 'Account audit history is unavailable until the account activity migration is applied to this environment.';
+      }
       if (cancelled) return;
       setWorkspace(selected); setTasks(results[0].map(toTask)); setExceptions(results[1].map(toException));
       setAccounts(accountRows.map(toAccount)); setAccountsError(accountLoadError);
+      setAccountActivity(activityRows.map(toAccountActivity)); setAccountActivityError(activityLoadError);
     })().catch((cause: unknown) => {
       if (!cancelled) setError(cause instanceof Error ? cause.message : 'Could not load your shared workspace.');
     }).finally(() => { if (!cancelled) setLoadingWorkspace(false); });
@@ -171,8 +195,16 @@ export default function AuthApp() {
       } catch (cause) {
         accountLoadError = cause instanceof Error ? cause.message : 'Could not load workspace accounts.';
       }
+      let activityRows: Record<string, unknown>[] = [];
+      let activityLoadError = '';
+      try {
+        activityRows = await request<Record<string, unknown>[]>(active, 'account_activity?select=id,account_id,account_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(selected.id) + '&order=created_at.desc&limit=8');
+      } catch {
+        activityLoadError = 'Account audit history is unavailable until the account activity migration is applied to this environment.';
+      }
       setTasks(results[0].map(toTask)); setExceptions(results[1].map(toException));
-      setAccounts(accountRows.map(toAccount)); setAccountsError(accountLoadError); setWorkspace(selected);
+      setAccounts(accountRows.map(toAccount)); setAccountsError(accountLoadError);
+      setAccountActivity(activityRows.map(toAccountActivity)); setAccountActivityError(activityLoadError); setWorkspace(selected);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : 'Could not switch workspaces.');
     } finally { setLoadingWorkspace(false); }
@@ -193,6 +225,19 @@ export default function AuthApp() {
       setAutomationError(cause instanceof Error ? cause.message : 'Automation data could not be loaded. Apply the automation migrations before using this area.');
       setAutomationRules([]); setAutomationRuns([]);
     } finally { setAutomationLoading(false); }
+  }, [session, workspace, refreshSession]);
+
+  const refreshAccountActivity = useCallback(async () => {
+    if (!session || !workspace) return;
+    try {
+      const active = await refreshSession(session);
+      const rows = await request<Record<string, unknown>[]>(active,
+        'account_activity?select=id,account_id,account_name,action,actor_id,changed_fields,created_at&workspace_id=eq.' + encodeURIComponent(workspace.id) + '&order=created_at.desc&limit=8');
+      setAccountActivity(rows.map(toAccountActivity));
+      setAccountActivityError('');
+    } catch {
+      setAccountActivityError('Account audit history could not be refreshed.');
+    }
   }, [session, workspace, refreshSession]);
 
   useEffect(() => { void loadAutomations(); }, [loadAutomations]);
@@ -230,7 +275,8 @@ export default function AuthApp() {
       { method: 'POST', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ ...input, workspace_id: workspace.id }) });
     if (rows.length !== 1) throw new Error('The account was not saved. Please refresh and try again.');
     setAccounts(current => [...current, toAccount(rows[0])].sort((x, y) => x.name.localeCompare(y.name)));
-  }, [session, workspace, refreshSession]);
+    await refreshAccountActivity();
+  }, [session, workspace, refreshSession, refreshAccountActivity]);
 
   const updateAccount = useCallback(async (accountId: string, input: Omit<Account, 'id' | 'updatedAt'>) => {
     if (!session || !workspace || workspace.role === 'viewer') throw new Error('Your workspace role is read-only.');
@@ -241,7 +287,8 @@ export default function AuthApp() {
     if (rows.length !== 1) throw new Error('The account could not be updated. It may have changed or been removed.');
     const updated = toAccount(rows[0]);
     setAccounts(current => current.map(item => item.id === accountId ? updated : item).sort((x, y) => x.name.localeCompare(y.name)));
-  }, [session, workspace, refreshSession]);
+    await refreshAccountActivity();
+  }, [session, workspace, refreshSession, refreshAccountActivity]);
 
   const deleteAccount = useCallback(async (accountId: string) => {
     if (!session || !workspace || workspace.role !== 'owner' && workspace.role !== 'admin') throw new Error('Only workspace owners and admins can delete accounts.');
@@ -251,7 +298,8 @@ export default function AuthApp() {
       { method: 'DELETE', headers: { Prefer: 'return=representation' } });
     if (rows.length !== 1) throw new Error('The account was not deleted. It may have changed or already been removed.');
     setAccounts(current => current.filter(item => item.id !== accountId));
-  }, [session, workspace, refreshSession]);
+    await refreshAccountActivity();
+  }, [session, workspace, refreshSession, refreshAccountActivity]);
 
   async function submitAuth(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); setNotice('');
@@ -308,5 +356,5 @@ export default function AuthApp() {
   if (error && !workspace) return <main className="auth-screen"><section className="auth-card"><h1>Workspace unavailable</h1><p className="auth-error">{error}</p><button className="auth-submit" onClick={() => { setError(''); setSession(current => current ? { ...current } : null); }}>Retry</button><button className="auth-toggle" onClick={() => void signOut()}>Sign out</button></section></main>;
   if (!workspace) return <main className="auth-screen"><section className="auth-card"><h1>Loading OpsFlow…</h1><p>Preparing your workspace.</p></section></main>;
 
-  return <App automationRules={automationRules} automationRuns={automationRuns} automationLoading={automationLoading} automationError={automationError} onRefreshAutomations={() => void loadAutomations()} onSaveAutomation={saveAutomation} onDeleteAutomation={deleteAutomation} onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onSignOut={() => void signOut()} />;
+  return <App initialAccountActivity={accountActivity} accountActivityError={accountActivityError} automationRules={automationRules} automationRuns={automationRuns} automationLoading={automationLoading} automationError={automationError} onRefreshAutomations={() => void loadAutomations()} onSaveAutomation={saveAutomation} onDeleteAutomation={deleteAutomation} onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onSignOut={() => void signOut()} />;
 }
