@@ -16,8 +16,9 @@ export interface Account {
 
 export interface AccountActivity {
   id: string;
-  accountId: string;
-  accountName: string;
+  entityType: 'task' | 'exception' | 'account';
+  entityId: string;
+  entityName: string;
   action: 'created' | 'updated' | 'deleted';
   actorId?: string;
   changedFields: Record<string, unknown>;
