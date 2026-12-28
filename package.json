@@ -10,6 +10,7 @@
     "preview": "vite preview",
     "test": "node --experimental-strip-types --test",
     "test:automation-worker": "node scripts/automation-worker-smoke.mjs",
+    "test:automation-worker-events": "node scripts/automation-worker-event-types-smoke.mjs",
     "test:automation-worker-retry": "node scripts/automation-worker-retry-smoke.mjs"
   },
   "dependencies": {
