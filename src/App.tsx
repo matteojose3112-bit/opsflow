@@ -3,7 +3,7 @@ import MouseEffects from './components/layout/MouseEffects';
 import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
 import { sampleData } from './data/sampleData';
 import { formatKpiValue, getDashboardSummary, isKpiOnTarget, isOverdue } from './lib/metrics';
-import type { Account, OperationalException, Task, TaskPriority, TaskStatus } from './types';
+import type { Account, AccountActivity, OperationalException, Task, TaskPriority, TaskStatus } from './types';
 import './App.css';
 
 const priorityLabels: Record<TaskPriority, string> = {
@@ -15,6 +15,20 @@ const priorityLabels: Record<TaskPriority, string> = {
 const statusOrder: TaskStatus[] = ['in_progress', 'todo', 'blocked', 'done'];
 function initials(name: string) {
   return name.split(' ').map((part) => part[0]).slice(0, 2).join('').toUpperCase();
+}
+
+function describeAccountChanges(changes: Record<string, unknown>) {
+  const labels: Record<string, string> = { name: 'Name', industry: 'Industry', owner: 'Owner', health: 'Health' };
+  return Object.entries(changes).slice(0, 3).map(([field, value]) => {
+    if (value && typeof value === 'object' && !Array.isArray(value)) {
+      const transition = value as Record<string, unknown>;
+      if ('old' in transition || 'new' in transition) {
+        const next = transition.new ?? transition.old;
+        return `${labels[field] ?? field}: ${String(next ?? '—')}`;
+      }
+    }
+    return `${labels[field] ?? field}: ${String(value ?? '—')}`;
+  }).join(' · ');
 }
 
 function formatDate(value: string) {
@@ -55,6 +69,8 @@ interface AppProps {
   initialAccounts: Account[];
   initialTasks: Task[];
   initialExceptions: OperationalException[];
+  initialAccountActivity: AccountActivity[];
+  accountActivityError: string;
   workspaceName: string;
   workspaceId: string;
   workspaces: { id: string; name: string; role: string }[];
@@ -78,16 +94,18 @@ interface AppProps {
   onSignOut: () => void;
 }
 
-function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
+function App({ initialAccounts, initialTasks, initialExceptions, initialAccountActivity, accountActivityError, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [activeNav, setActiveNav] = useState('Overview');
   const [accounts, setAccounts] = useState<Account[]>(initialAccounts);
   const [tasks, setTasks] = useState<Task[]>(initialTasks);
   const [exceptions, setExceptions] = useState<OperationalException[]>(initialExceptions);
+  const [accountActivity, setAccountActivity] = useState<AccountActivity[]>(initialAccountActivity);
   useEffect(() => setAccounts(initialAccounts), [initialAccounts]);
   useEffect(() => setTasks(initialTasks), [initialTasks]);
   useEffect(() => setExceptions(initialExceptions), [initialExceptions]);
+  useEffect(() => setAccountActivity(initialAccountActivity), [initialAccountActivity]);
   const summary = useMemo(() => getDashboardSummary({ ...sampleData, tasks, exceptions }), [tasks, exceptions]);
   const updateTaskStatus = (taskId: string, status: TaskStatus) => {
     void onTaskStatusChange(taskId, status).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the task update.'));
@@ -211,8 +229,19 @@ function App({ initialAccounts, initialTasks, initialExceptions, workspaceName, 
               </article>
 
               <article className="panel activity-panel" id="activity">
-                <div className="panel-heading"><div><h2>Recent activity</h2><p>A snapshot of recent operational events.</p></div><button className="more-button" type="button" aria-label="More activity options">•••</button></div>
-                <div className="activity-list">{sampleData.activities.slice(0,4).map((activity,index)=><div className="activity-row" key={activity.id}><span className={`activity-marker activity-marker-${index}`}>{index===0?'↗':index===1?'!':index===2?'✓':'◉'}</span><div className="activity-copy"><strong>{activity.title}</strong><p>{activity.detail}</p><span>{activity.actor} <i>·</i> {relativeTime(activity.occurredAt)}</span></div></div>)}</div>
+                <div className="panel-heading"><div><h2>Account change history</h2><p>Auditable account changes across this workspace.</p></div><span className="automation-count">{accountActivity.length}</span></div>
+                {accountActivityError
+                  ? <div className="empty-state">{accountActivityError}</div>
+                  : accountActivity.length === 0
+                    ? <div className="empty-state">No account changes recorded yet. New account activity will appear here.</div>
+                    : <div className="activity-list">{accountActivity.map((activity,index)=><div className="activity-row" key={activity.id}>
+                      <span className={`activity-marker activity-marker-${index % 4}`}>{activity.action==='created'?'＋':activity.action==='deleted'?'×':'↻'}</span>
+                      <div className="activity-copy">
+                        <strong>Account {activity.action}: {activity.accountName}</strong>
+                        <p>{describeAccountChanges(activity.changedFields)}</p>
+                        <span>{activity.actorId ? 'Workspace member' : 'System'} <i>·</i> {relativeTime(activity.createdAt)}</span>
+                      </div>
+                    </div>)}</div>}
               </article>
             </section>
 
