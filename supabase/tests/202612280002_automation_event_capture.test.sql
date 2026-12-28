@@ -57,6 +57,24 @@ insert into public.operational_exceptions (
   'CI fixture'
 );
 
+update public.operational_exceptions
+set status = 'investigating'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-exception';
+
+update public.accounts
+set health = 'critical'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-account';
+
+-- An UPDATE OF health trigger must not emit an event when the value is unchanged.
+update public.accounts
+set health = 'critical'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-account';
+
+reset role;
+
 select extensions.is(
   (select count(*)::integer from public.automation_events
    where workspace_id = '88000000-0000-4000-8000-000000000001'
@@ -74,11 +92,6 @@ select extensions.is(
   'high',
   'exception.created captures the new severity'
 );
-
-update public.operational_exceptions
-set status = 'investigating'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-exception';
 
 select extensions.is(
   (select count(*)::integer from public.automation_events
@@ -98,11 +111,6 @@ select extensions.is(
   'exception.status_changed captures the new status'
 );
 
-update public.accounts
-set health = 'critical'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-account';
-
 select extensions.is(
   (select count(*)::integer from public.automation_events
    where workspace_id = '88000000-0000-4000-8000-000000000001'
@@ -121,12 +129,6 @@ select extensions.is(
   'account.health_changed captures the new health value'
 );
 
--- An UPDATE OF health trigger must not emit an event when the value is unchanged.
-update public.accounts
-set health = 'critical'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-account';
-
 select extensions.is(
   (select count(*)::integer from public.automation_events
    where workspace_id = '88000000-0000-4000-8000-000000000001'
@@ -136,6 +138,5 @@ select extensions.is(
   'an unchanged account health value does not emit a duplicate event'
 );
 
-reset role;
 select * from extensions.finish();
 rollback;
