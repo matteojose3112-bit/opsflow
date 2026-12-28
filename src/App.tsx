@@ -1,8 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import MouseEffects from './components/layout/MouseEffects';
 import AutomationCenter, { type AutomationRule, type AutomationRun } from './components/automation/AutomationCenter';
-import { sampleData } from './data/sampleData';
-import { filterTasksByDueDate, formatKpiValue, getDashboardSummary, isKpiOnTarget, isOverdue } from './lib/metrics';
+import { filterTasksByDueDate, getDashboardSummary, getOperationalMetrics, isOverdue } from './lib/metrics';
 import type { Account, AccountActivity, OperationalException, Task, TaskPriority, TaskStatus } from './types';
 import './App.css';
 
@@ -110,7 +109,8 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   useEffect(() => setTasks(initialTasks), [initialTasks]);
   useEffect(() => setExceptions(initialExceptions), [initialExceptions]);
   useEffect(() => setAccountActivity(initialAccountActivity), [initialAccountActivity]);
-  const summary = useMemo(() => getDashboardSummary({ ...sampleData, tasks, exceptions }), [tasks, exceptions]);
+  const summary = useMemo(() => getDashboardSummary({ accounts, tasks, exceptions }), [accounts, tasks, exceptions]);
+  const performance = useMemo(() => getOperationalMetrics(tasks, exceptions, accounts), [tasks, exceptions, accounts]);
   const updateTaskStatus = (taskId: string, status: TaskStatus) => {
     void onTaskStatusChange(taskId, status).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the task update.'));
   };
@@ -221,11 +221,14 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
               </article>
 
               <article className="panel performance-panel" id="performance">
-                <div className="panel-heading"><div><h2>Performance snapshot</h2><p>Progress against operational targets.</p></div><button className="more-button" type="button" aria-label="More performance options">•••</button></div>
-                <div className="performance-score"><div className="score-ring"><svg viewBox="0 0 100 100" role="img" aria-label={`${Math.round(summary.kpisOnTarget/sampleData.kpis.length*100)} percent of KPIs on target`}><circle className="ring-track" cx="50" cy="50" r="41" /><circle className="ring-value" cx="50" cy="50" r="41" strokeDasharray={`${2*Math.PI*41*summary.kpisOnTarget/sampleData.kpis.length} ${2*Math.PI*41}`} /></svg><div><strong>{Math.round(summary.kpisOnTarget/sampleData.kpis.length*100)}<small>%</small></strong><span>on target</span></div></div><div className="score-copy"><strong>{summary.kpisOnTarget} of {sampleData.kpis.length} KPIs on track</strong><p>Keep focus on the metrics just below target.</p><span className="score-trend">↗ Trending in the right direction</span></div></div>
-                <div className="kpi-list">{sampleData.kpis.map(kpi=><div className="kpi-row" key={kpi.id}><div className="kpi-label"><span>{kpi.name}</span><strong>{formatKpiValue(kpi)}</strong></div><div className="kpi-track"><i className={isKpiOnTarget(kpi)?'kpi-good':'kpi-warn'} style={{width:`${Math.min(100,Math.max(0,kpi.value/Math.max(kpi.target,0.01)*100))}%`}} /></div><div className="kpi-meta"><span>Target {formatKpiValue({...kpi,value:kpi.target})}</span><span className={kpi.change>=0?'change-positive':'change-negative'}>{kpi.change>0?'+':''}{kpi.change}{kpi.unit==='%'?'pp':kpi.unit==='hours'?'h':''}</span></div></div>)}</div>
-                <div className="performance-footer"><span>Illustrative KPI data</span><span className="live-dot" /> Sample data
+                <div className="panel-heading"><div><h2>Operational metrics</h2><p>Current indicators calculated from this workspace.</p></div></div>
+                <div className="performance-score"><div className="score-ring"><svg viewBox="0 0 100 100" role="img" aria-label={performance.taskCompletionRate === null ? "No task completion data" : `${performance.taskCompletionRate} percent of workspace tasks completed`}><circle className="ring-track" cx="50" cy="50" r="41" /><circle className="ring-value" cx="50" cy="50" r="41" strokeDasharray={`${2*Math.PI*41*(performance.taskCompletionRate ?? 0)/100} ${2*Math.PI*41}`} /></svg><div><strong>{performance.taskCompletionRate === null ? "—" : performance.taskCompletionRate}<small>{performance.taskCompletionRate === null ? "" : "%"}</small></strong><span>complete</span></div></div><div className="score-copy"><strong>{performance.completedTasks} of {performance.totalTasks} tasks completed</strong><p>Completion rate uses all current workspace tasks; no historical trend is implied.</p><span className="score-trend">Live workspace snapshot</span></div></div>
+                <div className="kpi-list">
+                  <div className="kpi-row"><div className="kpi-label"><span>Overdue active tasks</span><strong>{performance.overdueTasks}</strong></div><div className="kpi-track"><i className="kpi-warn" style={{width: `${performance.activeTasks ? performance.overdueTasks/performance.activeTasks*100 : 0}%`}} /></div><div className="kpi-meta"><span>{performance.activeTasks} active tasks</span><span>Completed tasks excluded</span></div></div>
+                  <div className="kpi-row"><div className="kpi-label"><span>Unresolved exceptions</span><strong>{performance.openExceptions}</strong></div><div className="kpi-track"><i className="kpi-warn" style={{width: `${performance.totalExceptions ? performance.openExceptions/performance.totalExceptions*100 : 0}%`}} /></div><div className="kpi-meta"><span>{performance.criticalExceptions} critical</span><span>{performance.totalExceptions} total exceptions</span></div></div>
+                  <div className="kpi-row"><div className="kpi-label"><span>Accounts needing attention</span><strong>{accountsError ? "Unavailable" : performance.accountsNeedingAttention}</strong></div><div className="kpi-track"><i className="kpi-warn" style={{width: `${!accountsError && performance.totalAccounts ? performance.accountsNeedingAttention/performance.totalAccounts*100 : 0}%`}} /></div><div className="kpi-meta"><span>{accountsError ? "Account data could not be loaded" : `${performance.totalAccounts} tracked accounts`}</span><span>At-risk or critical</span></div></div>
                 </div>
+                <div className="performance-footer"><span>Source: current workspace records</span><span className="live-dot" /> No sample targets</div>
               </article>
             </section>
 
