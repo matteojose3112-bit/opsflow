@@ -95,7 +95,7 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Make operational rules configurable.
 - [x] Add exception queue filters for status, severity, and text search; sort by severity then oldest creation date.
 - [x] Show exception age and available due dates alongside inline status updates.
-- [ ] Add persistent exception assignment and resolution notes after the data model and role policy are defined.
+- [x] Persist editable exception ownership and resolution notes with actor/time metadata and workspace-scoped write authorization.
 - [ ] Add useful audit history for shared changes.
 
 ## Phase 4 — APIs and integrations
