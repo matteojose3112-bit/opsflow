@@ -38,8 +38,8 @@ for (const body of [{ batch_size: 0 }, { batch_size: 26 }, { batch_size: 1.5 }, 
 const firstResponse = await invoke({ body: { batch_size: 10 } });
 assert.equal(firstResponse.status, 200, "authorized worker invocation must succeed");
 const first = await firstResponse.json();
-assert.ok(Number.isInteger(first.claimed) && first.claimed >= 1, "prepare exactly one pending event before running this check");
-assert.ok(Number.isInteger(first.processed) && first.processed >= 1, "at least one event must be processed");
+assert.equal(first.claimed, 1, "prepare exactly one pending event and no unrelated queue work");
+assert.equal(first.processed, 1, "the single prepared event must be processed exactly once");
 assert.equal(first.failed, 0, "the prepared event must not fail");
 
 const secondResponse = await invoke({ body: { batch_size: 10 } });
