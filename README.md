@@ -29,6 +29,7 @@ OpsFlow explores a practical business-systems problem: teams often spread tasks,
 - Unified chronological activity ledger for task, exception, and account changes, with actor attribution and changed-field snapshots.
 - Operational reporting with rolling 30-day activity comparisons, weekly trends, and entity/action breakdowns.
 - Workspace membership, role-aware access, and workspace switching.
+- Keyboard skip navigation, visible focus indicators, and reduced-motion-aware section navigation.
 - Internal workflow automation rules, event outbox, trusted worker, and Automation Center.
 
 ### Screenshots
