@@ -13,6 +13,17 @@ export interface Account {
   updatedAt: string;
 }
 
+
+export interface AccountActivity {
+  id: string;
+  accountId: string;
+  accountName: string;
+  action: 'created' | 'updated' | 'deleted';
+  actorId?: string;
+  changedFields: Record<string, unknown>;
+  createdAt: string;
+}
+
 export interface Task {
   id: string;
   title: string;
