@@ -119,7 +119,7 @@ Read [docs/shared-storage.md](./docs/shared-storage.md) before changing Supabase
 
 - [Business case study](./docs/CASE_STUDY.md) — business scenario, workflows, implementation, and limitations.
 - [Shared storage and access model](./docs/shared-storage.md) — workspace data, roles, RLS, and security boundaries.
-- [Automation architecture](./docs/automation.md) — internal automation design.
+- [System architecture](./docs/ARCHITECTURE.md) — application, data, audit, and trusted-worker boundaries.\n- [Automation architecture](./docs/automation.md) — internal automation design.
 - [Automation validation runbook](./docs/automation-validation.md) — local validation and hosted-staging safety gates.
 - [Roadmap](./ROADMAP.md) — completed work and next milestones.
 - [Changelog](./CHANGELOG.md) — implementation history.
