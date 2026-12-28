@@ -1,3 +1,11 @@
+## 2026-12-28 — Portfolio documentation and release-status reconciliation
+
+- Reconciled the roadmap with the delivered task, exception, account, activity, reporting, and automation capabilities.
+- Separated implemented repository features from hosted Supabase activation and multi-identity validation requirements.
+- Corrected the case study to describe the current activity/reporting implementation and its migration prerequisites without claiming hosted functionality that is not active.
+- Expanded the shared-storage guide with the unified operational activity migration and the reporting data boundary.
+- Documentation-only update. No hosted Supabase schema, Edge Function, secrets, scheduler, or production data were changed.
+
 ## 2026-12-28 — Operational reporting
 
 - Added a reporting panel with rolling 30-day activity versus the preceding 30 days.
