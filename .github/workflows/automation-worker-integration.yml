@@ -43,6 +43,13 @@ jobs:
       - name: Install Node dependencies
         run: npm ci
 
+      - name: Prepare one-run local worker secret
+        run: |
+          WORKER_SECRET="$(openssl rand -hex 32)"
+          echo "::add-mask::$WORKER_SECRET"
+          printf 'AUTOMATION_WORKER_SECRET=%s\n' "$WORKER_SECRET" > supabase/functions/.env
+          echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
+
       - name: Start disposable local Supabase stack
         run: supabase start
 
@@ -55,25 +62,8 @@ jobs:
             --set ON_ERROR_STOP=1 \
             --file supabase/fixtures/automation_worker_http_fixture.sql
 
-      - name: Start local automation Edge Function
+      - name: Confirm local automation Edge Function readiness
         run: |
-          # Derive a one-run secret; no repository or hosted secret is required.
-          WORKER_SECRET="$(openssl rand -hex 32)"
-          SERVICE_ROLE_KEY="$(supabase status -o env | sed -n 's/^SERVICE_ROLE_KEY="\(.*\)"$/\1/p')"
-          if [ -z "$SERVICE_ROLE_KEY" ]; then
-            echo "Could not read the disposable local Supabase service-role key."
-            exit 1
-          fi
-          # Mask ephemeral credentials before passing them to later steps.
-          echo "::add-mask::$WORKER_SECRET"
-          echo "::add-mask::$SERVICE_ROLE_KEY"
-          printf 'AUTOMATION_WORKER_SECRET=%s\nSUPABASE_URL=http://kong:8000\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$WORKER_SECRET" "$SERVICE_ROLE_KEY" > supabase/functions/automation-worker/.env
-          export AUTOMATION_WORKER_SECRET="$WORKER_SECRET"
-          export SUPABASE_URL="http://kong:8000"
-          export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
-          echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
-          supabase functions serve automation-worker > /tmp/automation-worker.log 2>&1 &
-          WORKER_PID=$!
           READY=0
           for attempt in $(seq 1 60); do
             STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:54321/functions/v1/automation-worker || true)"
@@ -81,13 +71,10 @@ jobs:
               READY=1
               break
             fi
-            if ! kill -0 "$WORKER_PID" 2>/dev/null; then
-              break
-            fi
             sleep 2
           done
           if [ "$READY" != "1" ]; then
-            cat /tmp/automation-worker.log
+            docker logs supabase_edge_runtime_opsflow 2>&1 | tail -n 200 || true
             exit 1
           fi
 
