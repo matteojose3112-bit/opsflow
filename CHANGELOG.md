@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-28 — Automation calendar-date database regression
+
+### Validation
+- Added pgTAP coverage proving the trusted SQL action RPC rejects impossible calendar dates, complementing strict JavaScript worker validation.
+- Clarified the database-level validation boundary in the automation architecture guide.
+- No hosted Supabase schema or worker configuration was changed.
+
+---
+
 ## 2026-12-28 — Automation exception-loop prevention
 
 ### Reliability
