@@ -1,5 +1,6 @@
 -- Synthetic fixture for the disposable local Edge Function HTTP workflow.
 -- Run only after `supabase start` and migrations have completed.
+-- Fixed IDs are safe because every workflow run starts from a clean disposable database.
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
