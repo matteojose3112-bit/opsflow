@@ -117,7 +117,7 @@ Read [docs/shared-storage.md](./docs/shared-storage.md) before changing Supabase
 
 ## Business case study and technical documentation
 
-- [Business case study](./docs/CASE_STUDY.md) — business scenario, workflows, implementation, and limitations.
+- [Reviewer guide](./docs/REVIEWER_GUIDE.md) — suggested product tour, repository map, validation commands, and hosted limitations.\n- [Business case study](./docs/CASE_STUDY.md) — business scenario, workflows, implementation, and limitations.
 - [Shared storage and access model](./docs/shared-storage.md) — workspace data, roles, RLS, and security boundaries.
 - [System architecture](./docs/ARCHITECTURE.md) — application, data, audit, and trusted-worker boundaries.
 - [Automation architecture](./docs/automation.md) — internal automation design.
