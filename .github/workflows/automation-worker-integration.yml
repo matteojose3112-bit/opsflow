@@ -109,6 +109,80 @@ jobs:
             end
             \$\$;"
 
+      - name: Create synthetic controlled-failure event
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --file supabase/fixtures/automation_worker_retry_fixture.sql
+
+      - name: Exercise controlled worker failure
+        run: |
+          npm run test:automation-worker-retry || {
+            docker logs supabase_edge_runtime_opsflow 2>&1 | tail -n 200 || true
+            exit 1
+          }
+
+      - name: Verify retry scheduling and safe failure history
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --command "do \$\$
+            begin
+              if (select count(*) from public.automation_events
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and status = 'pending' and attempt_count = 1) <> 1 then
+                raise exception 'Expected the first failed attempt to be rescheduled';
+              end if;
+              if (select count(*) from public.automation_runs
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and status = 'failed' and attempt_count = 1
+                    and error_message = 'Automation execution failed. Ask an administrator to inspect worker diagnostics.') <> 1 then
+                raise exception 'Expected one safely recorded failed execution';
+              end if;
+              if (select count(*) from public.tasks
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and title = '[CI] Must not execute') <> 0 then
+                raise exception 'Unsupported automation action created a task';
+              end if;
+            end
+            \$\$;"
+
+      - name: Release the retry delay in the disposable database
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --command "update public.automation_events
+              set available_at = now()
+              where workspace_id = '75000000-0000-4000-8000-000000000001'
+                and status = 'pending' and attempt_count = 1;"
+
+      - name: Exercise the second controlled retry
+        run: npm run test:automation-worker-retry
+
+      - name: Verify retry attempt increments without unsafe action
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --command "do \$\$
+            begin
+              if (select count(*) from public.automation_events
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and status = 'pending' and attempt_count = 2) <> 1 then
+                raise exception 'Expected the second failed attempt to remain scheduled';
+              end if;
+              if (select count(*) from public.automation_runs
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and status = 'failed' and attempt_count = 2) <> 1 then
+                raise exception 'Expected the execution history to record retry attempt two';
+              end if;
+              if (select count(*) from public.tasks
+                  where workspace_id = '75000000-0000-4000-8000-000000000001'
+                    and title = '[CI] Must not execute') <> 0 then
+                raise exception 'Unsupported automation action created a task on retry';
+              end if;
+            end
+            \$\$;"
+
       - name: Stop disposable local Supabase stack
         if: always()
         run: supabase stop --no-backup
