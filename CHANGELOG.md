@@ -1,8 +1,11 @@
-## 2026-12-28 — Private outbox event-capture regression correction
+## 2026-12-28 — Automation trigger coverage and worker CI hardening
 
-- Corrected the all-trigger pgTAP regression to inspect private outbox rows only after resetting to the database test role, while retaining authenticated exception/account writes that exercise the real domain triggers.
-- Added an explicit assertion that authenticated users cannot read the private automation outbox; kept the exception-created, exception-status, account-health, and unchanged-health event assertions.
-- Test-only correction. No hosted Supabase schema or data was changed.
+- Added pgTAP regression coverage for exception creation, exception status changes, and account-health changes, including payload correctness, unchanged-value suppression, and authenticated denial of private outbox reads.
+- Fixed the disposable worker integration to load its random one-run secret before the local Supabase stack starts, then exercise the Edge Function served by that stack.
+- Masked ephemeral credentials in Actions logs and verified the full task-status trigger → outbox → worker → action → execution-history lifecycle, including rejected requests and safe repeat invocation.
+- CI, database security, automation worker integration, and Pages deployment passed on commit `8e65cda`.
+- Database trigger capture is covered for all supported event types; full worker end-to-end execution for exception/account events and controlled failure/retry scenarios remain open.
+- No hosted Supabase schema, credentials, production data, or scheduler was changed.
 
 ## 2026-12-28 — Disposable automation worker integration in CI
 
