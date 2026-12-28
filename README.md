@@ -2,7 +2,7 @@
 
 **Operational clarity, every day.**
 
-OpsFlow is a workspace-based business operations dashboard for organizing tasks, tracking operational exceptions, managing account context, and making day-to-day work easier to prioritize.
+OpsFlow is a workspace-based business operations platform for organizing tasks, triaging exceptions, managing account context, tracking operational changes, and understanding recent activity.
 
 [![Live demo](https://img.shields.io/badge/demo-live-brightgreen)](https://matteojose3112-bit.github.io/opsflow/)
 [![Built with React](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
@@ -12,7 +12,7 @@ OpsFlow is a workspace-based business operations dashboard for organizing tasks,
 
 **[Open OpsFlow](https://matteojose3112-bit.github.io/opsflow/)**
 
-The hosted application is connected to Supabase. Email/password authentication, workspace membership, and the initial owner workspace have been configured and the signed-in dashboard has been smoke-tested.
+The hosted application connects to Supabase. Email/password authentication, workspace membership, and the initial owner workspace have been configured and the signed-in dashboard has been smoke-tested.
 
 > This is a portfolio MVP, not a production-validated multi-tenant business system. Use synthetic/demo information only. Multi-identity authorization, broader hosted role/isolation checks, and session-security review remain outstanding.
 
@@ -22,14 +22,14 @@ OpsFlow explores a practical business-systems problem: teams often spread tasks,
 
 ### Core capabilities
 
-- Operations dashboard with summary indicators and performance snapshots.
-- Task tracking with ownership, priority, due dates, status, search, and filters.
-- Operational exception triage with severity, owner, description, and status.
-- Workspace membership and role-aware access.
-- Workspace-scoped account records, account health, and append-only account change history.
-- Supabase authentication and PostgreSQL persistence protected by row-level security.
-- Workspace switching for users with multiple memberships.
-- Internal workflow automation foundation and Automation Center in the codebase.
+- Workspace dashboard with current-state operational metrics and clear calculation boundaries.
+- Task tracking with ownership, priority, due dates, status, search, and date filters.
+- Exception management with severity/status filters, prioritization, ownership, and resolution notes.
+- Workspace-scoped account records and account-health tracking.
+- Unified chronological activity ledger for task, exception, and account changes, with actor attribution and changed-field snapshots.
+- Operational reporting with rolling 30-day activity comparisons, weekly trends, and entity/action breakdowns.
+- Workspace membership, role-aware access, and workspace switching.
+- Internal workflow automation rules, event outbox, trusted worker, and Automation Center.
 
 ### Screenshots
 
@@ -47,31 +47,35 @@ The following screenshots show the OpsFlow interface. Open the [screenshots fold
 - **Vite** — development server and production build.
 - **Supabase Auth** — email/password authentication and sessions.
 - **PostgreSQL + Row Level Security** — workspace-scoped data and access policies.
-- **GitHub Actions** — CI and deployment workflows.
+- **Supabase Edge Functions** — trusted automation worker.
+- **GitHub Actions** — CI, disposable database/security tests, worker integration tests, and deployment.
 - **GitHub Pages** — portfolio demo hosting.
 - **Oxlint** — linting.
 
 ## Current implementation status
 
-**Deployed portfolio MVP · Hosted workspace foundation configured · Automation hosting not activated**
+**Deployed portfolio MVP · Hosted workspace foundation configured · Advanced audit and automation services not activated on hosted Supabase**
 
-The app is deployed at GitHub Pages and connects to the OpsFlow Supabase project. The initial three workspace/account migrations have been applied to the hosted database. An OpsFlow workspace was created, the signed-in account was assigned the owner role, and the user successfully signed in and loaded the dashboard.
+The app is deployed at GitHub Pages and connects to the OpsFlow Supabase project. The initial workspace/security/account migrations have been applied to the hosted database. An OpsFlow workspace was created, the signed-in account was assigned the owner role, and the dashboard was smoke-tested.
 
-The repository also contains the internal automation rules, event outbox, trusted worker implementation, and Automation Center UI. The full local worker lifecycle—including task, exception, and account triggers plus controlled failure/retry—is exercised against disposable Supabase in CI. These are repository features only: the automation migrations and account-activity audit migration have not been applied to the hosted project, the Edge Function worker is not deployed, and no worker secret or scheduler is configured. Hosted automation and hosted account audit history are therefore **not active**.
+The repository includes the operational activity ledger, reporting interface, exception-resolution data model, internal automation rules, event outbox, trusted worker, and Automation Center. Database migrations and worker lifecycle tests run against disposable Supabase infrastructure in CI. However, the newer activity/audit and exception-resolution migrations have not been applied to hosted Supabase. The automation migrations and Edge Function worker are also not deployed there; no worker secret or scheduler is configured. These capabilities are implemented and tested in the repository, but their hosted backend functionality is not active.
 
 ### Data and verification boundaries
 
 | Area | Current status |
 | --- | --- |
 | Authentication | Hosted email/password sign-in tested |
-| Workspace and membership | Hosted schema applied; initial owner workspace and membership created |
+| Workspace and membership | Initial hosted schema applied; owner workspace created |
 | Tasks and operational exceptions | Supabase-backed workspace records |
 | Accounts | Hosted accounts migration applied; broader CRUD and role validation still required |
-| Dashboard KPIs | Illustrative/sample metrics; not live business reporting |
-| Account change history | Append-only workspace audit table and live dashboard panel; locally tested, hosted migration pending |
+| Current-state dashboard metrics | Calculated from loaded workspace records |
+| Unified activity history and 30-day reporting | Implemented in app; newer audit migration not yet applied to hosted Supabase |
+| Exception resolution notes and resolver metadata | Implemented; migration tested in disposable CI, hosted application pending |
 | Multi-user isolation and role boundaries | Further hosted testing with separate identities required |
-| Internal automation | Implemented and end-to-end tested locally in CI; hosted activation pending |
+| Internal automation | Implemented and end-to-end tested in disposable CI; hosted activation pending |
 | External integrations | Not enabled |
+
+Operational history begins only after its audit migration is applied; the reporting interface does not fabricate pre-migration history or sample trends.
 
 Do not enter real customer, confidential, or sensitive business information. A successful sign-in and dashboard smoke test do not establish production security or full multi-user validation.
 
