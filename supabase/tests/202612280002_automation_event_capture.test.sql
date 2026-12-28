@@ -1,5 +1,5 @@
 -- Run with: supabase test db
--- Regression coverage for every supported domain-to-outbox trigger.
+-- Regression coverage for every supported domain-to-outbox trigger and private outbox access.
 create extension if not exists pgtap with schema extensions;
 
 begin;
@@ -57,27 +57,9 @@ insert into public.operational_exceptions (
   'CI fixture'
 );
 
-update public.operational_exceptions
-set status = 'investigating'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-exception';
-
-update public.accounts
-set health = 'critical'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-account';
-
--- An UPDATE OF health trigger must not emit an event when the value is unchanged.
-update public.accounts
-set health = 'critical'
-where workspace_id = '88000000-0000-4000-8000-000000000001'
-  and id = 'automation-event-account';
-
-reset role;
-
 select extensions.throws_ok(
-  $select count(*) from public.automation_events
-    where workspace_id = '88000000-0000-4000-8000-000000000001'$,
+  $$select count(*) from public.automation_events
+    where workspace_id = '88000000-0000-4000-8000-000000000001'$$,
   '42501',
   null,
   'authenticated users cannot read the private automation outbox'
@@ -102,6 +84,13 @@ select extensions.is(
   'exception.created captures the new severity'
 );
 
+set local role authenticated;
+update public.operational_exceptions
+set status = 'investigating'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-exception';
+reset role;
+
 select extensions.is(
   (select count(*)::integer from public.automation_events
    where workspace_id = '88000000-0000-4000-8000-000000000001'
@@ -120,6 +109,13 @@ select extensions.is(
   'exception.status_changed captures the new status'
 );
 
+set local role authenticated;
+update public.accounts
+set health = 'critical'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-account';
+reset role;
+
 select extensions.is(
   (select count(*)::integer from public.automation_events
    where workspace_id = '88000000-0000-4000-8000-000000000001'
@@ -137,6 +133,14 @@ select extensions.is(
   'critical',
   'account.health_changed captures the new health value'
 );
+
+-- An UPDATE OF health trigger must not emit an event when the value is unchanged.
+set local role authenticated;
+update public.accounts
+set health = 'critical'
+where workspace_id = '88000000-0000-4000-8000-000000000001'
+  and id = 'automation-event-account';
+reset role;
 
 select extensions.is(
   (select count(*)::integer from public.automation_events
