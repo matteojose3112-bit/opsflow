@@ -38,7 +38,7 @@ The local database test command applies the repository migrations to the disposa
 
 Confirm that all database tests pass, including the regression assertion that an automation-created exception does not enqueue another `exception.created` event. If a migration or test fails, stop here and fix it before deploying any function.
 
-The `Automation worker integration` GitHub Actions workflow now performs this database pass against a disposable local stack, creates one synthetic task-status event, serves the Edge Function locally with a random per-run secret, exercises the HTTP contract and repeat invocation, and verifies the persisted task and successful run. It uses no repository secrets and never connects to hosted Supabase. This CI check covers the task-status happy path; exception/account triggers and controlled failure/retry scenarios remain separate coverage work.
+The `Automation worker integration` GitHub Actions workflow performs this database pass against a disposable local stack, creates one synthetic task-status event, and exercises the Edge Function served by that stack with a random per-run secret. It verifies authentication/method/payload rejection, one successful action, a safe repeat invocation, and the persisted task and successful run. The pgTAP suite separately verifies exception creation, exception status changes, account-health changes, event payloads, unchanged-value suppression, and private outbox access denial. The HTTP worker lifecycle currently covers the task-status happy path; exception/account worker execution and controlled failure/retry scenarios remain open. The workflow uses no repository secrets and never connects to hosted Supabase.
 
 ## 2. Start the local application and worker
 
