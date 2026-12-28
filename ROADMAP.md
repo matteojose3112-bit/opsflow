@@ -235,3 +235,12 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Pass application build, reliability tests, lint, and Edge Function type-check (`52404935887`).
 - [x] Deploy the unified activity timeline to GitHub Pages (`52404936039`).
 - [ ] Keep the migration unapplied to hosted Supabase pending a separate staging decision.
+
+
+## Maintenance review — 2026-12-28 (operational reporting)
+
+- [x] Add rolling 30-day activity totals compared with the previous 30-day period.
+- [x] Break down recorded changes by tasks, exceptions, accounts, and create/update/delete actions.
+- [x] Add a four-week activity visualization using real audit events only.
+- [x] Keep the dashboard explicit when there is no prior-period baseline or no recorded history.
+- [ ] Validate reporting calculations, CI, and GitHub Pages deployment.
