@@ -1,3 +1,9 @@
+## 2026-12-28 — CI test discovery fix
+
+- Renamed the opt-in local worker HTTP smoke utility so Node's default `--test` discovery does not execute it as a test file without local worker credentials.
+- Kept the dedicated `npm run test:automation-worker` command and local-only validation procedure unchanged.
+- CI-only test-discovery correction; no hosted Supabase resources or secrets were changed.
+
 ## 2026-12-28 — Local automation worker HTTP smoke test
 
 - Added `npm run test:automation-worker` for a disposable local Supabase/Edge Function environment.
