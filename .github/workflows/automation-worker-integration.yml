@@ -62,13 +62,20 @@ jobs:
           printf 'AUTOMATION_WORKER_SECRET=%s\n' "$WORKER_SECRET" > supabase/.env.ci
           echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
           supabase functions serve automation-worker --env-file supabase/.env.ci > /tmp/automation-worker.log 2>&1 &
+          WORKER_PID=$!
+          READY=0
           for attempt in $(seq 1 60); do
-            if curl --silent --output /dev/null http://127.0.0.1:54321/functions/v1/automation-worker; then
+            STATUS="$(curl --silent --output /dev/null --write-out '%{http_code}' http://127.0.0.1:54321/functions/v1/automation-worker || true)"
+            if [ "$STATUS" = "405" ]; then
+              READY=1
+              break
+            fi
+            if ! kill -0 "$WORKER_PID" 2>/dev/null; then
               break
             fi
             sleep 2
           done
-          if ! kill -0 "$!" 2>/dev/null; then
+          if [ "$READY" != "1" ]; then
             cat /tmp/automation-worker.log
             exit 1
           fi
