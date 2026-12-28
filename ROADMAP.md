@@ -24,6 +24,7 @@ Progress is marked complete only when the implementation exists. External valida
 - [x] Add workspace-scoped account create/edit workflows for editors and owner/admin-only deletion.
 - [x] Verify returned account rows before updating dashboard state.
 - [x] Add append-only workspace-scoped account audit history for create/update/delete, with changed-field snapshots, actor identity, read-only member access, and dashboard display.
+- [x] Verify database-level immutability by denying authenticated direct INSERT, UPDATE, and DELETE privileges on audit records; cover all three grants with pgTAP assertions.
 - [ ] Apply the account activity migration to a confirmed staging environment after separate authorization.
 - [x] Merge the reviewed account-management implementation to `main` (PR #15).
 - [x] Deploy the merged application code through GitHub Pages.
@@ -84,7 +85,7 @@ Progress is marked complete only when the implementation exists. External valida
 **Status: Account-management code deployed and hosted schema applied · Hosted role/CRUD validation and shared activity history remain**
 
 - [x] Implement workspace-scoped account persistence and account health (merged in PR #15, deployed, and hosted schema applied; separate-identity CRUD and role validation remain open).
-- [ ] Move operational activity history into auditable shared records.
+- [x] Add append-only, workspace-scoped account change history with actor attribution, changed-field snapshots, read-only member access, and direct-write denial (account history only; task/exception activity history remains future work).
 - [ ] Add richer task filtering, sorting, and date-based views.
 - [ ] Define KPI formulas, data sources, targets, and calculation windows.
 - [ ] Replace sample-based KPI reporting only when source data is verified.
@@ -159,6 +160,14 @@ Build in small steps, verify each milestone, and introduce complexity only when 
 ---
 
 Review date: 2026-12-28
+
+## Maintenance review — 2026-12-28 (account audit immutability)
+
+- [x] Add pgTAP assertions proving authenticated users cannot directly insert, update, or delete account audit rows.
+- [x] Pass the complete disposable Supabase migration/pgTAP workflow on commit `e4798d5`.
+- [x] Pass the disposable Edge Function lifecycle integration, including all supported event types, idempotency, safe failure handling, and bounded retries.
+- [x] Pass build, lint, TypeScript, reliability unit tests, Edge Function type-check, and GitHub Pages build/deployment.
+- [ ] Apply the account audit migration to a confirmed staging environment after separate authorization.
 
 ## Maintenance review — 2026-12-28 (automation exception-loop guard)
 
