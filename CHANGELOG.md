@@ -5,6 +5,7 @@
 - Workspace members can read the feed; authenticated users cannot directly insert, modify, or delete audit records.
 - Replaced the account-only dashboard history with a combined chronological operational activity timeline and refresh it after task, exception, and account mutations.
 - Added disposable pgTAP coverage for all three entity types, actor attribution, no-op suppression, workspace isolation, and immutability.
+- Passed disposable Supabase migration/pgTAP tests, automation worker integration, application CI, and GitHub Pages deployment (runs `52404738532`, `52404738557`, `52404935887`, and `52404936039`).
 - Migration is repository/CI-only and has not been applied to hosted Supabase.
 
 ## 2026-12-28 — Persistent exception ownership and resolution notes
