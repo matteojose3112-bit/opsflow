@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-28 — Hosted milestone and automation migration documentation alignment
+
+- Corrected the roadmap to distinguish the already-applied hosted account schema from the still-pending separate-identity CRUD and role checks.
+- Updated the shared-storage guide to state that all four automation migrations remain unapplied to hosted Supabase; the worker, secret, and scheduler remain inactive.
+- Documentation-only update. No hosted database, Edge Function, secrets, or scheduler were changed.
+
 
 ## 2026-12-28 — Local automation validation command fix
 
