@@ -36,7 +36,10 @@ for (const body of [{ batch_size: 0 }, { batch_size: 26 }, { batch_size: 1.5 }, 
 }
 
 const firstResponse = await invoke({ body: { batch_size: 10 } });
-assert.equal(firstResponse.status, 200, "authorized worker invocation must succeed");
+if (firstResponse.status !== 200) {
+  const details = await firstResponse.text();
+  assert.equal(firstResponse.status, 200, `authorized worker invocation must succeed; received HTTP ${firstResponse.status}: ${details}`);
+}
 const first = await firstResponse.json();
 assert.equal(first.claimed, 1, "prepare exactly one pending event and no unrelated queue work");
 assert.equal(first.processed, 1, "the single prepared event must be processed exactly once");
