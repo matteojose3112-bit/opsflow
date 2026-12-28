@@ -85,5 +85,13 @@ export function parseWorkerRequestBody(value) {
 export function safeWorkerError(_error) {
   // Provider/database error bodies can contain internal details. Keep them out
   // of workspace-visible run history and HTTP responses.
-  return "Automation execution failed. Check restricted worker logs for details.";
+  return "Automation execution failed. Ask an administrator to inspect worker diagnostics.";
+}
+
+export function safeWorkerDiagnostic(error) {
+  if (!(error instanceof Error)) return "UnknownError";
+  const response = error.message.match(/^Supabase request failed \\((\\d{3})\\):/);
+  if (response) return `Supabase request failed (HTTP ${response[1]}).`;
+  if (error instanceof TypeError) return "Worker request or validation type error.";
+  return error.name || "Error";
 }
