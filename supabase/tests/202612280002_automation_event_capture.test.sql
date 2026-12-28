@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(7);
+select extensions.plan(8);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -73,6 +73,15 @@ set health = 'critical'
 where workspace_id = '88000000-0000-4000-8000-000000000001'
   and id = 'automation-event-account';
 
+reset role;
+
+select extensions.throws_ok(
+  $select count(*) from public.automation_events
+    where workspace_id = '88000000-0000-4000-8000-000000000001'$,
+  '42501',
+  null,
+  'authenticated users cannot read the private automation outbox'
+);
 reset role;
 
 select extensions.is(
