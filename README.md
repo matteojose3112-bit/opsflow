@@ -26,7 +26,7 @@ OpsFlow explores a practical business-systems problem: teams often spread tasks,
 - Task tracking with ownership, priority, due dates, status, search, and filters.
 - Operational exception triage with severity, owner, description, and status.
 - Workspace membership and role-aware access.
-- Workspace-scoped account records and account health.
+- Workspace-scoped account records, account health, and append-only account change history.
 - Supabase authentication and PostgreSQL persistence protected by row-level security.
 - Workspace switching for users with multiple memberships.
 - Internal workflow automation foundation and Automation Center in the codebase.
@@ -57,7 +57,7 @@ The following screenshots show the OpsFlow interface. Open the [screenshots fold
 
 The app is deployed at GitHub Pages and connects to the OpsFlow Supabase project. The initial three workspace/account migrations have been applied to the hosted database. An OpsFlow workspace was created, the signed-in account was assigned the owner role, and the user successfully signed in and loaded the dashboard.
 
-The repository also contains the internal automation rules, event outbox, trusted worker implementation, and Automation Center UI. These are repository features only: the automation migrations have not been applied to the hosted project, the Edge Function worker is not deployed, and no worker secret or scheduler is configured. Hosted automation is therefore **not active**.
+The repository also contains the internal automation rules, event outbox, trusted worker implementation, and Automation Center UI. The full local worker lifecycle—including task, exception, and account triggers plus controlled failure/retry—is exercised against disposable Supabase in CI. These are repository features only: the automation migrations and account-activity audit migration have not been applied to the hosted project, the Edge Function worker is not deployed, and no worker secret or scheduler is configured. Hosted automation and hosted account audit history are therefore **not active**.
 
 ### Data and verification boundaries
 
@@ -67,9 +67,10 @@ The repository also contains the internal automation rules, event outbox, truste
 | Workspace and membership | Hosted schema applied; initial owner workspace and membership created |
 | Tasks and operational exceptions | Supabase-backed workspace records |
 | Accounts | Hosted accounts migration applied; broader CRUD and role validation still required |
-| Dashboard KPIs and recent activity | Illustrative/sample metrics; not live business reporting |
+| Dashboard KPIs | Illustrative/sample metrics; not live business reporting |
+| Account change history | Append-only workspace audit table and live dashboard panel; locally tested, hosted migration pending |
 | Multi-user isolation and role boundaries | Further hosted testing with separate identities required |
-| Internal automation | Implemented in repository; hosted activation pending |
+| Internal automation | Implemented and end-to-end tested locally in CI; hosted activation pending |
 | External integrations | Not enabled |
 
 Do not enter real customer, confidential, or sensitive business information. A successful sign-in and dashboard smoke test do not establish production security or full multi-user validation.
