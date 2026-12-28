@@ -1,18 +1,15 @@
-# Project Screenshots
+# Project screenshots
 
-Store approved, current screenshots of the application in this directory.
+The repository includes these approved application screenshots, displayed in the root README:
 
-## Suggested files
-
-- `01-overview.png` — primary dashboard or home screen
-- `02-workflow.png` — the main workflow or feature in action
-- `03-details.png` — a useful detail, reporting, settings, or secondary view
+- [OpsFlow screenshot 1](./opsflow%201.png)
+- [OpsFlow screenshot 2](./opsflow%202.png)
+- [OpsFlow screenshot 3](./opsflow%203.png)
 
 ## Screenshot guidelines
 
-- Capture the current version of the project.
-- Use clear, readable images with sensitive information removed.
-- Prefer PNG or WebP; keep file sizes reasonable.
-- Update the project's root README when screenshots are added so the images appear in the project overview.
-
-No screenshots have been added by this placeholder file alone.
+- Keep captures aligned with the current deployed application.
+- Remove names, email addresses, workspace identifiers, tokens, and any customer or confidential data before committing.
+- Prefer readable desktop captures and concise mobile captures when documenting responsive behavior.
+- Prefer PNG or WebP and keep file sizes reasonable.
+- Update the root README when adding, replacing, or removing screenshots.
