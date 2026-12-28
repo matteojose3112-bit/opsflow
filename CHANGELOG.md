@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-28 — Automation worker input and error hardening
+
+### Reliability and security
+- Reject malformed, non-object, unknown-field, and out-of-range worker request bodies instead of silently falling back to a default batch.
+- Redact database/provider error details from workspace-visible execution history and HTTP responses; retain only safe error categories and restricted server-side error names.
+- Add Deno regression tests for worker request parsing, error redaction, exact-match conditions, and allowlisted action validation.
+- Add the automation helper test suite to CI before Edge Function type-checking.
+
+---
+
 ## 2026-12-28 — Shared-storage and automation status alignment
 
 ### Documentation
