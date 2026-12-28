@@ -1,3 +1,11 @@
+## 2026-12-28 — Operational reporting
+
+- Added a reporting panel with rolling 30-day activity versus the preceding 30 days.
+- Added weekly activity bars and breakdowns by task, exception, account, and change action.
+- Reporting uses append-only audit events only; invalid timestamps are ignored and no sample data or fabricated trends are used.
+- Increased the activity query lookback to 60 days (up to 500 events) and kept the visible timeline concise.
+- Historical reporting begins when the operational activity migration is enabled.
+
 ## 2026-12-28 — Unified operational activity timeline
 
 - Added an append-only workspace audit ledger for task, exception, and account creation, meaningful updates, and deletion snapshots.
