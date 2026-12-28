@@ -5,6 +5,7 @@ on:
     paths:
       - "supabase/**"
       - "scripts/automation-worker-smoke.mjs"
+      - "scripts/automation-worker-event-types-smoke.mjs"
       - "scripts/automation-worker-retry-smoke.mjs"
       - "package.json"
       - ".github/workflows/automation-worker-integration.yml"
@@ -13,6 +14,7 @@ on:
     paths:
       - "supabase/**"
       - "scripts/automation-worker-smoke.mjs"
+      - "scripts/automation-worker-event-types-smoke.mjs"
       - "scripts/automation-worker-retry-smoke.mjs"
       - "package.json"
       - ".github/workflows/automation-worker-integration.yml"
@@ -109,6 +111,53 @@ jobs:
                   where workspace_id = '73000000-0000-4000-8000-000000000001'
                     and status = 'succeeded') <> 1 then
                 raise exception 'Expected exactly one successful automation run';
+              end if;
+            end
+            \$\$;"
+
+      - name: Create synthetic exception and account events
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --file supabase/fixtures/automation_worker_event_types_fixture.sql
+
+      - name: Exercise exception and account worker actions
+        run: |
+          npm run test:automation-worker-events || {
+            docker logs supabase_edge_runtime_opsflow 2>&1 | tail -n 200 || true
+            exit 1
+          }
+
+      - name: Verify exception and account actions and loop guard
+        run: |
+          psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" \
+            --set ON_ERROR_STOP=1 \
+            --command "do \$\$
+            begin
+              if (select count(*) from public.automation_events
+                  where workspace_id = '79000000-0000-4000-8000-000000000001'
+                    and status = 'processed') <> 3 then
+                raise exception 'Expected all three exception/account events to be processed';
+              end if;
+              if (select count(*) from public.automation_runs
+                  where workspace_id = '79000000-0000-4000-8000-000000000001'
+                    and status = 'succeeded') <> 3 then
+                raise exception 'Expected three successful exception/account automation runs';
+              end if;
+              if (select count(*) from public.tasks
+                  where workspace_id = '79000000-0000-4000-8000-000000000001'
+                    and title in ('[CI] Exception-created follow-up', '[CI] Exception-status follow-up')) <> 2 then
+                raise exception 'Expected both exception-triggered follow-up tasks';
+              end if;
+              if (select count(*) from public.operational_exceptions
+                  where workspace_id = '79000000-0000-4000-8000-000000000001'
+                    and title = '[CI] Account health exception') <> 1 then
+                raise exception 'Expected account-health automation to create one exception';
+              end if;
+              if (select count(*) from public.automation_events
+                  where workspace_id = '79000000-0000-4000-8000-000000000001'
+                    and event_type = 'exception.created') <> 1 then
+                raise exception 'Automation-created exception emitted a recursive event';
               end if;
             end
             \$\$;"
