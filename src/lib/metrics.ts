@@ -1,4 +1,4 @@
-import type { Kpi, OpsFlowData, Task, TaskPriority, TaskStatus } from '../types';
+import type { Account, Kpi, OperationalException, OpsFlowData, Task, TaskPriority, TaskStatus } from '../types';
 
 export function isOverdue(task: Task, today = new Date()): boolean {
   if (task.status === 'done') return false;
@@ -21,7 +21,7 @@ export function isKpiOnTarget(kpi: Kpi): boolean {
   return kpi.direction === 'higher_is_better' ? kpi.value >= kpi.target : kpi.value <= kpi.target;
 }
 
-export function getDashboardSummary(data: OpsFlowData) {
+export function getDashboardSummary(data: Pick<OpsFlowData, 'tasks' | 'exceptions' | 'accounts'>) {
   const taskCounts = getTaskCounts(data.tasks);
   const openExceptions = data.exceptions.filter((item) => item.status !== 'resolved');
   return {
@@ -32,11 +32,28 @@ export function getDashboardSummary(data: OpsFlowData) {
     openExceptions: openExceptions.length,
     criticalExceptions: openExceptions.filter((item) => item.severity === 'critical').length,
     accountCount: data.accounts.length,
-    kpisOnTarget: data.kpis.filter(isKpiOnTarget).length,
     taskCounts,
   };
 }
 
+export function getOperationalMetrics(tasks: Task[], exceptions: OperationalException[], accounts: Account[], today = new Date()) {
+  const completedTasks = tasks.filter((task) => task.status === 'done').length;
+  const activeTasks = tasks.filter((task) => task.status !== 'done');
+  const openExceptions = exceptions.filter((item) => item.status !== 'resolved');
+
+  return {
+    completedTasks,
+    totalTasks: tasks.length,
+    taskCompletionRate: tasks.length ? Math.round((completedTasks / tasks.length) * 100) : null,
+    activeTasks: activeTasks.length,
+    overdueTasks: activeTasks.filter((task) => isOverdue(task, today)).length,
+    openExceptions: openExceptions.length,
+    criticalExceptions: openExceptions.filter((item) => item.severity === 'critical').length,
+    totalExceptions: exceptions.length,
+    accountsNeedingAttention: accounts.filter((account) => account.health !== 'healthy').length,
+    totalAccounts: accounts.length,
+  };
+}
 export function formatKpiValue(kpi: Kpi): string {
   if (kpi.unit === '%') return `${kpi.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}%`;
   if (kpi.unit === 'hours') return `${kpi.value.toLocaleString(undefined, { maximumFractionDigits: 1 })}h`;
