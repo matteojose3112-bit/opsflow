@@ -274,15 +274,15 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
               </article>
 
               <article className="panel activity-panel" id="activity">
-                <div className="panel-heading"><div><h2>Account change history</h2><p>Auditable account changes across this workspace.</p></div><span className="automation-count">{accountActivity.length}</span></div>
+                <div className="panel-heading"><div><h2>Operational activity</h2><p>A chronological audit trail of task, exception, and account changes.</p></div><span className="automation-count">{accountActivity.length}</span></div>
                 {accountActivityError
                   ? <div className="empty-state">{accountActivityError}</div>
                   : accountActivity.length === 0
-                    ? <div className="empty-state">No account changes recorded yet. New account activity will appear here.</div>
+                    ? <div className="empty-state">No operational changes recorded yet. Task, exception, and account activity will appear here.</div>
                     : <div className="activity-list">{accountActivity.map((activity,index)=><div className="activity-row" key={activity.id}>
                       <span className={`activity-marker activity-marker-${index % 4}`}>{activity.action==='created'?'＋':activity.action==='deleted'?'×':'↻'}</span>
                       <div className="activity-copy">
-                        <strong>Account {activity.action}: {activity.accountName}</strong>
+                        <strong>{activity.entityType.charAt(0).toUpperCase() + activity.entityType.slice(1)} {activity.action}: {activity.entityName}</strong>
                         <p>{describeAccountChanges(activity.changedFields)}</p>
                         <span>{activity.actorId ? 'Workspace member' : 'System'} <i>·</i> {relativeTime(activity.createdAt)}</span>
                       </div>
