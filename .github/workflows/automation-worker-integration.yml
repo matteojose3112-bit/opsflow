@@ -67,12 +67,12 @@ jobs:
           # Mask ephemeral credentials before passing them to later steps.
           echo "::add-mask::$WORKER_SECRET"
           echo "::add-mask::$SERVICE_ROLE_KEY"
-          printf 'AUTOMATION_WORKER_SECRET=%s\nSUPABASE_URL=http://kong:8000\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$WORKER_SECRET" "$SERVICE_ROLE_KEY" > supabase/functions/.env
+          printf 'AUTOMATION_WORKER_SECRET=%s\nSUPABASE_URL=http://kong:8000\nSUPABASE_SERVICE_ROLE_KEY=%s\n' "$WORKER_SECRET" "$SERVICE_ROLE_KEY" > supabase/functions/automation-worker/.env
           export AUTOMATION_WORKER_SECRET="$WORKER_SECRET"
           export SUPABASE_URL="http://kong:8000"
           export SUPABASE_SERVICE_ROLE_KEY="$SERVICE_ROLE_KEY"
           echo "AUTOMATION_WORKER_SECRET=$WORKER_SECRET" >> "$GITHUB_ENV"
-          supabase functions serve automation-worker --env-file supabase/functions/.env > /tmp/automation-worker.log 2>&1 &
+          supabase functions serve automation-worker > /tmp/automation-worker.log 2>&1 &
           WORKER_PID=$!
           READY=0
           for attempt in $(seq 1 60); do
