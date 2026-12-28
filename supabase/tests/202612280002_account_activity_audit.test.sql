@@ -3,7 +3,7 @@
 create extension if not exists pgtap with schema extensions;
 
 begin;
-select extensions.plan(8);
+select extensions.plan(11);
 
 insert into auth.users (
   id, aud, role, email, encrypted_password, email_confirmed_at,
@@ -130,5 +130,21 @@ select extensions.is(
 );
 
 reset role;
+
+select extensions.ok(
+  not has_table_privilege('authenticated', 'public.account_activity', 'INSERT'),
+  'authenticated users cannot insert audit records directly'
+);
+
+select extensions.ok(
+  not has_table_privilege('authenticated', 'public.account_activity', 'UPDATE'),
+  'authenticated users cannot modify existing audit records'
+);
+
+select extensions.ok(
+  not has_table_privilege('authenticated', 'public.account_activity', 'DELETE'),
+  'authenticated users cannot delete audit records'
+);
+
 select * from extensions.finish();
 rollback;
