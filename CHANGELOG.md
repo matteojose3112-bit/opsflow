@@ -1,3 +1,13 @@
+## 2026-12-28 — Exception management queue
+
+- Replaced the limited three-item exception preview with a full workspace exception queue.
+- Added status, severity, and text-search filters, plus a clear-filters action.
+- Prioritized critical and high-severity items first, with oldest records first within each severity.
+- Displayed exception age from its recorded creation timestamp and surfaced due dates when present.
+- Preserved existing status updates and viewer read-only behavior. Persistent assignment and resolution notes remain future data-model work.
+- Added regression coverage for filtering, ordering, and exception age calculations.
+- Application-only change. No hosted Supabase schema, worker, secrets, or scheduler were changed.
+
 ## 2026-12-28 — Workspace-derived operational metrics
 
 - Replaced illustrative sample KPI values with current workspace metrics for task completion, overdue active tasks, unresolved exceptions, and accounts needing attention.
