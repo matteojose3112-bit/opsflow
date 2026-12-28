@@ -306,3 +306,25 @@ h1 { color: #f1f2f6; font: 600 clamp(25px,2.2vw,31px)/1.2 Manrope,sans-serif; le
 .task-due-filters button { border: 1px solid #303440; border-radius: 5px; background: #151820; color: #858c99; padding: 5px 8px; font-size: 9px; transition: color .2s,border-color .2s,background .2s; }
 .task-due-filters button:hover { color: #d8d1f4; border-color: #5a4e7b; }
 .task-due-filters button.selected { color: #d5caff; border-color: #625584; background: #29243a; }
+
+
+/* Exception management queue */
+.exception-summary { display:flex; flex-wrap:wrap; gap:7px; margin:15px 0 12px; }
+.exception-summary span { border:1px solid #303440; border-radius:5px; background:#151820; color:#a8afbb; padding:5px 8px; font:9px 'DM Mono',monospace; }
+.exception-controls { display:grid; gap:8px; }
+.exception-controls .search-field { margin:0; }
+.exception-filter-row { display:flex; align-items:center; flex-wrap:wrap; gap:6px; }
+.exception-filter-row button { border:1px solid #303440; border-radius:5px; background:#151820; color:#858c99; padding:5px 8px; font-size:9px; }
+.exception-filter-row button:hover { border-color:#5a4e7b; color:#d8d1f4; }
+.exception-filter-row button.selected { border-color:#625584; background:#29243a; color:#d5caff; }
+.severity-filter-row button:first-child { margin-right:2px; }
+.exception-row { align-items:center; }
+.exception-copy { flex:1 1 180px; }
+.exception-owner { display:block; line-height:1.5; }
+.exception-status-select { flex:0 0 auto; }
+@media(max-width:700px) {
+  .exception-row { flex-wrap:wrap; align-items:flex-start; }
+  .exception-copy { flex-basis:calc(100% - 40px); }
+  .exception-row .severity-pill { margin-left:37px; }
+  .exception-status-select { margin-left:auto; }
+}
