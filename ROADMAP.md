@@ -231,5 +231,7 @@ No hosted Supabase schema, Edge Function, secret, scheduler, production data, or
 - [x] Capture actor attribution and changed-field snapshots; suppress no-op updates.
 - [x] Restrict timeline reads to workspace members and deny direct audit writes.
 - [x] Replace the account-only dashboard history with a unified chronological operational timeline.
-- [ ] Validate migration and pgTAP coverage in disposable Supabase, then confirm CI and Pages deployment.
+- [x] Pass disposable Supabase migration/pgTAP tests and automation worker integration (runs `52404738532` and `52404738557`).
+- [x] Pass application build, reliability tests, lint, and Edge Function type-check (`52404935887`).
+- [x] Deploy the unified activity timeline to GitHub Pages (`52404936039`).
 - [ ] Keep the migration unapplied to hosted Supabase pending a separate staging decision.
