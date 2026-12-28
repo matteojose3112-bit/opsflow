@@ -1,3 +1,12 @@
+## 2026-12-28 — Workspace-derived operational metrics
+
+- Replaced illustrative sample KPI values with current workspace metrics for task completion, overdue active tasks, unresolved exceptions, and accounts needing attention.
+- Defined the completion denominator as all current tasks; overdue excludes completed tasks; unresolved exceptions exclude resolved records; account attention counts at-risk and critical accounts.
+- Account health is shown as unavailable when the account query fails, rather than presenting a misleading zero.
+- Added regression tests for the metric formulas and empty-workspace behavior.
+- No KPI targets, historical comparisons, or trend claims are shown because the workspace does not yet define verified target values or historical snapshots.
+- Application-only change. No hosted Supabase schema, worker, secrets, or scheduler were changed.
+
 ## 2026-12-28 — Account audit immutability validation
 
 - Added explicit pgTAP assertions that authenticated users have no direct INSERT, UPDATE, or DELETE privileges on `account_activity`; trusted trigger writes remain the audit path.
