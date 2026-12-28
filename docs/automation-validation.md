@@ -146,3 +146,8 @@ Automation is ready for a controlled staging pilot only when:
 - No production project, production data, or production secrets were involved.
 
 A staging pass is not a production launch. Production activation requires its own review, authorization, monitoring, secret-rotation, backup, and rollback plan.
+
+
+## Exception resolution migration
+
+`202612280003_exception_resolution.sql` adds editable exception owner labels, resolution notes, and authenticated resolver/timestamp metadata. Validate with `supabase test db`; the migration has not been applied to hosted Supabase. A resolution note is required when an exception enters `resolved`, and reopening clears the active resolution context.
