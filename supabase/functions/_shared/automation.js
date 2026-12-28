@@ -69,3 +69,21 @@ export function validateAction(action) {
   }
   return { ...action, title: action.title.trim() };
 }
+
+
+export function parseWorkerRequestBody(value) {
+  if (!isRecord(value) || Object.keys(value).some((key) => key !== "batch_size")) {
+    return { ok: false, batchSize: 10 };
+  }
+  if (!Object.hasOwn(value, "batch_size")) return { ok: true, batchSize: 10 };
+  if (!Number.isInteger(value.batch_size) || value.batch_size < 1 || value.batch_size > 25) {
+    return { ok: false, batchSize: 10 };
+  }
+  return { ok: true, batchSize: value.batch_size };
+}
+
+export function safeWorkerError(_error) {
+  // Provider/database error bodies can contain internal details. Keep them out
+  // of workspace-visible run history and HTTP responses.
+  return "Automation execution failed. Check restricted worker logs for details.";
+}
