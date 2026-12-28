@@ -1,3 +1,4 @@
+import type { AccountActivity } from '../types';
 import type { Account, Kpi, OperationalException, OpsFlowData, Task, TaskPriority, TaskStatus } from '../types';
 
 export function isOverdue(task: Task, today = new Date()): boolean {
@@ -117,4 +118,57 @@ export function getExceptionAgeDays(createdAt: string, today = new Date()): numb
   const startOfToday = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
   const startOfCreatedDay = new Date(created.getFullYear(), created.getMonth(), created.getDate()).getTime();
   return Math.max(0, Math.floor((startOfToday - startOfCreatedDay) / 86_400_000));
+}
+
+export interface OperationalReport {
+  current30Days: number;
+  previous30Days: number;
+  changeCount: number;
+  changePercent: number | null;
+  entityBreakdown: Record<AccountActivity['entityType'], number>;
+  actionBreakdown: Record<AccountActivity['action'], number>;
+  weeklyActivity: { label: string; total: number; task: number; exception: number; account: number }[];
+}
+
+export function getOperationalReport(activity: AccountActivity[], today = new Date()): OperationalReport {
+  const dayStart = new Date(today.getFullYear(), today.getMonth(), today.getDate()).getTime();
+  const currentStart = dayStart - 29 * 86_400_000;
+  const previousStart = dayStart - 59 * 86_400_000;
+  const valid = activity.flatMap((item) => {
+    const timestamp = Date.parse(item.createdAt);
+    return Number.isFinite(timestamp) ? [{ item, timestamp }] : [];
+  });
+  const current = valid.filter(({ timestamp }) => timestamp >= currentStart && timestamp < dayStart + 86_400_000);
+  const previous = valid.filter(({ timestamp }) => timestamp >= previousStart && timestamp < currentStart);
+  const entityBreakdown = { task: 0, exception: 0, account: 0 };
+  const actionBreakdown = { created: 0, updated: 0, deleted: 0 };
+  current.forEach(({ item }) => {
+    entityBreakdown[item.entityType] += 1;
+    actionBreakdown[item.action] += 1;
+  });
+  const weeklyActivity = Array.from({ length: 4 }, (_, index) => {
+    const start = dayStart - (27 - index * 7) * 86_400_000;
+    const end = start + 7 * 86_400_000;
+    const counts = { task: 0, exception: 0, account: 0 };
+    current.forEach(({ item, timestamp }) => {
+      if (timestamp >= start && timestamp < end) counts[item.entityType] += 1;
+    });
+    return {
+      label: 'Week ' + (index + 1),
+      task: counts.task,
+      exception: counts.exception,
+      account: counts.account,
+      total: counts.task + counts.exception + counts.account,
+    };
+  });
+  const changeCount = current.length - previous.length;
+  return {
+    current30Days: current.length,
+    previous30Days: previous.length,
+    changeCount,
+    changePercent: previous.length ? Math.round((changeCount / previous.length) * 100) : null,
+    entityBreakdown,
+    actionBreakdown,
+    weeklyActivity,
+  };
 }
