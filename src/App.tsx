@@ -85,7 +85,8 @@ interface AppProps {
   onCreateAccount: (input: Omit<Account, 'id' | 'updatedAt'>) => Promise<void>;
   onUpdateAccount: (accountId: string, input: Omit<Account, 'id' | 'updatedAt'>) => Promise<void>;
   onDeleteAccount: (accountId: string) => Promise<void>;
-  onExceptionStatusChange: (exceptionId: string, status: OperationalException['status']) => Promise<void>;
+  onExceptionStatusChange: (exceptionId: string, status: OperationalException['status'], resolutionNote?: string) => Promise<void>;
+  onExceptionOwnerChange: (exceptionId: string, owner: string) => Promise<void>;
   automationRules: AutomationRule[];
   automationRuns: AutomationRun[];
   automationLoading: boolean;
@@ -96,7 +97,7 @@ interface AppProps {
   onSignOut: () => void;
 }
 
-function App({ initialAccounts, initialTasks, initialExceptions, initialAccountActivity, accountActivityError, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
+function App({ initialAccounts, initialTasks, initialExceptions, initialAccountActivity, accountActivityError, workspaceName, workspaceId, workspaces, workspaceError, accountsError, onWorkspaceChange, userEmail, role, onTaskStatusChange, onExceptionStatusChange, onCreateAccount, onUpdateAccount, onDeleteAccount, onExceptionOwnerChange, automationRules, automationRuns, automationLoading, automationError, onRefreshAutomations, onSaveAutomation, onDeleteAutomation, onSignOut }: AppProps) {
   const [query, setQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState<'all' | TaskStatus>('all');
   const [dueFilter, setDueFilter] = useState<'all' | 'overdue' | 'today' | 'next7'>('all');
@@ -142,7 +143,17 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
   };
 
   const updateExceptionStatus = (exceptionId: string, status: OperationalException['status']) => {
-    void onExceptionStatusChange(exceptionId, status).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the exception update.'));
+    let resolutionNote: string | undefined;
+    if (status === 'resolved') {
+      resolutionNote = window.prompt('Resolution note (required)', '')?.trim();
+      if (!resolutionNote) return;
+    }
+    void onExceptionStatusChange(exceptionId, status, resolutionNote).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not save the exception update.'));
+  };
+  const updateExceptionOwner = (item: OperationalException) => {
+    const owner = window.prompt('Exception owner / assignee', item.owner)?.trim();
+    if (!owner || owner === item.owner) return;
+    void onExceptionOwnerChange(item.id, owner).catch((error: unknown) => window.alert(error instanceof Error ? error.message : 'Could not update the exception owner.'));
   };
   const visibleTasks = useMemo(() => filterTasksByDueDate(tasks, dueFilter)
     .filter((task) => statusFilter === 'all' || task.status === statusFilter)
@@ -255,9 +266,9 @@ function App({ initialAccounts, initialTasks, initialExceptions, initialAccountA
                 </div>
                 <div className="exception-list">{visibleExceptions.map(item => <div className="exception-row" key={item.id}>
                   <span className={`severity-icon severity-${item.severity}`}>{item.severity === 'critical' ? '!' : item.severity === 'high' ? '△' : '↗'}</span>
-                  <div className="exception-copy"><strong>{item.title}</strong><p>{item.description}</p><span className="exception-owner">Owner: {item.owner} · Opened {getExceptionAgeDays(item.createdAt)}d ago{item.dueDate ? ` · Due ${formatDate(item.dueDate)}` : ''}</span></div>
+                  <div className="exception-copy"><strong>{item.title}</strong><p>{item.description}</p><span className="exception-owner">Owner: {item.owner} · Opened {getExceptionAgeDays(item.createdAt)}d ago{item.dueDate ? ` · Due ${formatDate(item.dueDate)}` : ''}</span>{item.resolutionNote && <p className="exception-resolution"><strong>Resolution:</strong> {item.resolutionNote}</p>}{item.resolvedAt && <span className="exception-resolved-meta">Resolved {formatDate(item.resolvedAt)}</span>}</div>
                   <span className={`severity-pill severity-text-${item.severity}`}>{item.severity}</span>
-                  <select className="exception-status-select" value={item.status} aria-label={`Update status for ${item.title}`} disabled={role === 'viewer'} onChange={event => updateExceptionStatus(item.id, event.target.value as OperationalException['status'])}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select>
+                  {role !== 'viewer' && <button className="exception-owner-button" type="button" onClick={() => updateExceptionOwner(item)}>Assign</button>}<select className="exception-status-select" value={item.status} aria-label={`Update status for ${item.title}`} disabled={role === 'viewer'} onChange={event => updateExceptionStatus(item.id, event.target.value as OperationalException['status'])}><option value="open">Open</option><option value="investigating">Investigating</option><option value="resolved">Resolved</option></select>
                 </div>)}{visibleExceptions.length === 0 && <div className="empty-state">No exceptions match these filters.</div>}</div>
                 <div className="panel-footer"><span>Showing {visibleExceptions.length} of {exceptions.length} exceptions</span><button className="text-button" type="button" onClick={() => { setExceptionStatusFilter('all'); setExceptionSeverityFilter('all'); setExceptionQuery(''); }}>Clear filters</button></div>
               </article>
