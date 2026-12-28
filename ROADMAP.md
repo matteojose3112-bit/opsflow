@@ -118,7 +118,8 @@ Progress is marked complete only when the implementation exists. External valida
 - [ ] Apply automation migrations to hosted Supabase after separate explicit authorization.
 - [ ] Deploy the Edge Function, configure its server-side secret, and set a trusted invocation schedule.
 - [ ] Validate trigger-to-action behavior, workspace isolation, and failure recovery in hosted test workspaces.
-- [ ] Add deeper end-to-end coverage for all trigger types and worker failure scenarios.
+- [x] Add a disposable CI HTTP integration for the task-status trigger → outbox → Edge Function worker → idempotent task action → execution history, including authentication/input rejection and safe repeat invocation.
+- [ ] Extend end-to-end coverage to exception/account triggers and controlled worker failure/retry scenarios.
 - [ ] Consider external integrations only after the internal automation lifecycle is validated.
 
 **Longer-term expansion (outside the current internal automation release)**
