@@ -1,3 +1,9 @@
+## 2026-12-28 — Private outbox event-capture regression correction
+
+- Corrected the all-trigger pgTAP regression to inspect private outbox rows only after resetting to the database test role, while retaining authenticated exception/account writes that exercise the real domain triggers.
+- Added an explicit assertion that authenticated users cannot read the private automation outbox; kept the exception-created, exception-status, account-health, and unchanged-health event assertions.
+- Test-only correction. No hosted Supabase schema or data was changed.
+
 ## 2026-12-28 — Disposable automation worker integration in CI
 
 - Added a synthetic SQL fixture and a dedicated GitHub Actions workflow that starts a disposable local Supabase stack and runs the database regression suite.
