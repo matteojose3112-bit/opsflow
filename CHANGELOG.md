@@ -4,6 +4,7 @@
 - Added a database trigger that requires a non-empty resolution note when resolving an exception, records the authenticated resolver and timestamp, and clears stale resolution metadata when reopened.
 - Kept assignment in the existing persisted owner field and added an edit action for workspace editors; viewers remain read-only.
 - Added database regression coverage for owner updates, resolution metadata, reopening, and viewer authorization.
+- Passed the disposable Supabase migration/pgTAP suite, application CI, and GitHub Pages deployment (runs `52404146409`, `52404275302`, and `52404275182`).
 - Migration is repository/CI-only and has not been applied to hosted Supabase.
 
 ## 2026-12-28 — Exception management queue
