@@ -34,8 +34,9 @@ The local database test command applies the repository migrations to the disposa
 4. `202612230001_automation_foundation.sql`
 5. `202612230002_automation_worker.sql`
 6. `202612230003_automation_lease_ownership.sql`
+7. `202612280001_automation_exception_loop_guard.sql`
 
-Confirm that all database tests pass. If a migration or test fails, stop here and fix it before deploying any function.
+Confirm that all database tests pass, including the regression assertion that an automation-created exception does not enqueue another `exception.created` event. If a migration or test fails, stop here and fix it before deploying any function.
 
 ## 2. Start the local application and worker
 
@@ -73,9 +74,9 @@ Use only a disposable local workspace and synthetic data.
 6. Invoke the worker manually:
 
 ```bash
-curl -i -X POST http://127.0.0.1:54321/functions/v1/automation-worker \
-  -H "content-type: application/json" \
-  -H "x-automation-worker-secret: $AUTOMATION_WORKER_SECRET" \
+curl -i -X POST http://127.0.0.1:54321/functions/v1/automation-worker \\
+  -H "content-type: application/json" \\
+  -H "x-automation-worker-secret: $AUTOMATION_WORKER_SECRET" \\
   -d '{"batch_size":10}'
 ```
 
@@ -101,7 +102,7 @@ Run these checks against the local function and disposable database:
 - A failed attempt is rescheduled with a bounded delay; exhausted attempts become terminal.
 - An automation-created exception does not recursively emit another `exception.created` event.
 
-The existing pgTAP suite and Node tests cover core permission, claim, validation, and idempotency behavior. This manual pass adds the end-to-end function invocation and UI checks. Record any uncovered case as a test before treating the worker as ready.
+The pgTAP suite and Node tests cover core permission, claim, validation, idempotency, and exception-loop-prevention behavior. This manual pass adds the end-to-end function invocation and UI checks. Record any uncovered case as a test before treating the worker as ready.
 
 ## 5. Hosted staging gate (not production)
 
@@ -109,7 +110,7 @@ Only proceed when a separate Supabase staging project exists and you have explic
 
 1. Confirm the Supabase project reference in the dashboard before running any CLI command. It must identify the staging project, not production.
 2. Ensure the staging project contains no real customer data. Take a recoverable backup or confirm the project's disposable status.
-3. Review the migration history and pending migrations. The repository includes the workspace, ownership, account, automation-foundation, and automation-worker migrations listed above; do not assume every migration is pending.
+3. Review the migration history and pending migrations. The repository includes the workspace, ownership, account, automation-foundation, automation-worker, lease-ownership, and exception-loop-guard migrations listed above; do not assume every migration is pending.
 4. Link the CLI to the staging project explicitly and run a dry run. Review the proposed migration set before applying anything.
 5. Apply only the reviewed pending migrations after explicit authorization for that staging project.
 6. Deploy `automation-worker` to the same staging project. Configure a new high-entropy `AUTOMATION_WORKER_SECRET` as a Supabase Edge Function secret. Do not reuse the local secret or expose the service-role key.
