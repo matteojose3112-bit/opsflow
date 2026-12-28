@@ -1,5 +1,19 @@
 # Changelog
 
+## 2026-12-28 — Shared-storage and automation status alignment
+
+### Documentation
+- Reconciled the shared-storage guide with the confirmed hosted setup: the initial workspace, ownership-security, and account migrations are applied; hosted multi-identity authorization and account CRUD validation remain open.
+- Updated the migration inventory to reflect that the automation foundation, worker, and lease-ownership migrations are merged to `main`, but remain unapplied to hosted Supabase.
+- Documented the implemented Automation Center and trusted worker while preserving the deployment boundary: no hosted worker, secret, or scheduler is active.
+- Clarified that hosted automation staging work requires a separate confirmed staging project and explicit authorization.
+
+### Validation boundary
+- No application code, hosted Supabase schema, Edge Function, secret, scheduler, or production data was changed.
+- Existing CI and GitHub Pages deployment checks passed on the preceding main commit; this documentation-only update requires its own workflow run.
+
+---
+
 ## 2026-12-27 — Hosted workspace setup and documentation refresh
 
 ### Added / configured
