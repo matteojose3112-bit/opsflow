@@ -70,4 +70,6 @@ The first migration adds the rule catalog, event outbox, run ledger, role polici
 
 ## Validation procedure
 
+The shared condition/action/request-validation helpers have regression coverage in `supabase/functions/_shared/automation.test.js`, discovered by the repository `npm test` suite. The CI workflow also type-checks the Edge Function. These checks validate pure helper behavior; they do not replace the disposable database and end-to-end worker invocation described below.
+
 Use [the automation validation runbook](./automation-validation.md) for the disposable local database test, local Edge Function invocation, authentication/retry/idempotency checks, and the separate hosted-staging gate. It intentionally keeps production deployment out of scope.
