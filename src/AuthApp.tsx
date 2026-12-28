@@ -84,6 +84,9 @@ function toException(row: Record<string, unknown>): OperationalException {
     severity: row.severity as OperationalException['severity'], status: row.status as OperationalException['status'],
     owner: String(row.owner), createdAt: String(row.created_at), dueDate: row.due_date ? String(row.due_date) : undefined,
     accountId: row.account_id ? String(row.account_id) : undefined, taskId: row.task_id ? String(row.task_id) : undefined,
+    resolutionNote: row.resolution_note ? String(row.resolution_note) : undefined,
+    resolvedAt: row.resolved_at ? String(row.resolved_at) : undefined,
+    resolvedBy: row.resolved_by ? String(row.resolved_by) : undefined,
   };
 }
 
@@ -327,14 +330,27 @@ export default function AuthApp() {
     setTasks(current => current.map(task => task.id === taskId ? { ...task, status } : task));
   }, [session, workspace, refreshSession]);
 
-  const updateException = useCallback(async (exceptionId: string, status: OperationalException['status']) => {
+  const updateException = useCallback(async (exceptionId: string, status: OperationalException['status'], resolutionNote?: string) => {
     if (!session || !workspace || workspace.role === 'viewer') throw new Error('Your workspace role is read-only.');
     const active = await refreshSession(session);
-    const rows = await request<Array<{ id: string; status: string }>>(active,
-      'operational_exceptions?workspace_id=eq.' + encodeURIComponent(workspace.id) + '&id=eq.' + encodeURIComponent(exceptionId) + '&select=id,status',
-      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ status }) });
-    confirmSingleUpdatedRow(rows, exceptionId, status, 'Exception');
-    setExceptions(current => current.map(item => item.id === exceptionId ? { ...item, status } : item));
+    const patch = { status, ...(status === 'resolved' ? { resolution_note: resolutionNote?.trim() } : {}) };
+    const rows = await request<Array<Record<string, unknown>>>(active,
+      'operational_exceptions?workspace_id=eq.' + encodeURIComponent(workspace.id) + '&id=eq.' + encodeURIComponent(exceptionId) + '&select=*',
+      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify(patch) });
+    if (rows.length !== 1) throw new Error('The exception could not be updated. Refresh and try again.');
+    const updated = toException(rows[0]);
+    setExceptions(current => current.map(item => item.id === exceptionId ? updated : item));
+  }, [session, workspace, refreshSession]);
+
+  const updateExceptionOwner = useCallback(async (exceptionId: string, owner: string) => {
+    if (!session || !workspace || workspace.role === 'viewer') throw new Error('Your workspace role is read-only.');
+    const active = await refreshSession(session);
+    const rows = await request<Array<Record<string, unknown>>>(active,
+      'operational_exceptions?workspace_id=eq.' + encodeURIComponent(workspace.id) + '&id=eq.' + encodeURIComponent(exceptionId) + '&select=*',
+      { method: 'PATCH', headers: { Prefer: 'return=representation' }, body: JSON.stringify({ owner: owner.trim() }) });
+    if (rows.length !== 1) throw new Error('The exception owner could not be updated. Refresh and try again.');
+    const updated = toException(rows[0]);
+    setExceptions(current => current.map(item => item.id === exceptionId ? updated : item));
   }, [session, workspace, refreshSession]);
 
   if (!supabaseUrl || !publishableKey) return <main className="auth-screen"><section className="auth-card"><h1>OpsFlow setup required</h1><p>Supabase configuration is missing from this build. Check the GitHub Actions repository variables and redeploy.</p></section></main>;
@@ -356,5 +372,5 @@ export default function AuthApp() {
   if (error && !workspace) return <main className="auth-screen"><section className="auth-card"><h1>Workspace unavailable</h1><p className="auth-error">{error}</p><button className="auth-submit" onClick={() => { setError(''); setSession(current => current ? { ...current } : null); }}>Retry</button><button className="auth-toggle" onClick={() => void signOut()}>Sign out</button></section></main>;
   if (!workspace) return <main className="auth-screen"><section className="auth-card"><h1>Loading OpsFlow…</h1><p>Preparing your workspace.</p></section></main>;
 
-  return <App initialAccountActivity={accountActivity} accountActivityError={accountActivityError} automationRules={automationRules} automationRuns={automationRuns} automationLoading={automationLoading} automationError={automationError} onRefreshAutomations={() => void loadAutomations()} onSaveAutomation={saveAutomation} onDeleteAutomation={deleteAutomation} onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onSignOut={() => void signOut()} />;
+  return <App initialAccountActivity={accountActivity} accountActivityError={accountActivityError} automationRules={automationRules} automationRuns={automationRuns} automationLoading={automationLoading} automationError={automationError} onRefreshAutomations={() => void loadAutomations()} onSaveAutomation={saveAutomation} onDeleteAutomation={deleteAutomation} onCreateAccount={createAccount} onUpdateAccount={updateAccount} onDeleteAccount={deleteAccount} initialAccounts={accounts} initialTasks={tasks} initialExceptions={exceptions} workspaceName={workspace.name} workspaceId={workspace.id} workspaces={workspaces} workspaceError={error} accountsError={accountsError} onWorkspaceChange={selectWorkspace} userEmail={session.user.email ?? 'Workspace member'} role={workspace.role} onTaskStatusChange={updateTask} onExceptionStatusChange={updateException} onExceptionOwnerChange={updateExceptionOwner} onSignOut={() => void signOut()} />;
 }
