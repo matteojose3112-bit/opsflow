@@ -1,7 +1,7 @@
 ## 2026-12-28 — Disposable automation worker integration in CI
 
 - Added a synthetic SQL fixture and a dedicated GitHub Actions workflow that starts a disposable local Supabase stack and runs the database regression suite.
-- The workflow starts the real Edge Function locally with a random one-run secret, exercises authentication/method/payload rejection and a successful event plus repeat invocation, then verifies the processed outbox event, single created task, and successful execution-history row.
+- The workflow starts the real Edge Function locally with a random one-run secret, exercises authentication/method/payload rejection and a successful event plus repeat invocation, requires exactly one queued event, then verifies the processed outbox event, single created task, and successful execution-history row.
 - No repository secrets, hosted Supabase projects, hosted credentials, production data, or schedulers are used. Exception/account trigger coverage and controlled failure/retry integration scenarios remain open.
 
 ## 2026-12-28 — CI test discovery fix
