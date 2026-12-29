@@ -58,6 +58,9 @@ Implementation status and hosted-environment validation are tracked separately. 
 - [x] Verify the current main-branch CI run [#392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) and GitHub Pages deployment [#283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527) on commit `ccfa4a376a583b01bbe63651290692ddfdbb4461`.
 - [x] Record the keyboard skip link, visible focus states, semantic active navigation, and reduced-motion support in the current implementation.
 - [x] Add `docs/MANUAL_QA.md` covering the public UI, role/tenant isolation, task/exception/account workflows, local automation checks, accessibility, and hosted-staging gates.
+- [x] Merge dependency PR #34 (Supabase CLI setup action) after migration/pgTAP and build checks passed.
+- [x] Merge dependency PR #35 (Vite, React plugin, Oxlint) after build/lint and disposable worker lifecycle checks passed.
+- [ ] Review TypeScript 7 dependency PR #36; build/lint passed, but keep it open until the full relevant regression suite is verified.
 - [ ] Execute manual browser/accessibility checks and record actual environments and results.
 - [ ] Complete hosted multi-identity authorization, account CRUD, session-security, and workspace-isolation validation.
 - [ ] Keep audit/activity and exception-resolution migrations, automation migrations, worker deployment, secrets, and scheduler inactive until separately reviewed and authorized.
