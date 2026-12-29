@@ -61,6 +61,9 @@ Implementation status and hosted-environment validation are tracked separately. 
 - [x] Merge dependency PR #34 (Supabase CLI setup action) after migration/pgTAP and build checks passed.
 - [x] Merge dependency PR #35 (Vite, React plugin, Oxlint) after build/lint and disposable worker lifecycle checks passed.
 - [ ] Review TypeScript 7 dependency PR #36; build/lint passed, but keep it open until the full relevant regression suite is verified.
+- [x] Merge dependency PR #34 (Supabase CLI setup action) after migration/pgTAP and build checks passed.
+- [x] Merge dependency PR #35 (Vite, React plugin, Oxlint) after build/lint and disposable worker lifecycle checks passed.
+- [ ] Review TypeScript 7 dependency PR #36; build/lint passed, but keep it open until the full relevant regression suite is verified.
 - [ ] Execute manual browser/accessibility checks and record actual environments and results.
 - [ ] Complete hosted multi-identity authorization, account CRUD, session-security, and workspace-isolation validation.
 - [ ] Keep audit/activity and exception-resolution migrations, automation migrations, worker deployment, secrets, and scheduler inactive until separately reviewed and authorized.
