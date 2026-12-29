@@ -1,3 +1,11 @@
+## 2026-12-29 — Dependency maintenance and latest verification
+
+- Merged PR #34 upgrading `supabase/setup-cli` after build, migration, and pgTAP checks passed.
+- Merged PR #35 updating Vite, the React plugin, and Oxlint after build/lint and disposable worker lifecycle checks passed.
+- Main commit `98d3303f9252bfb98ac03082f81b69ad7e031a14` passed CI [#397](https://github.com/matteojose3112-bit/opsflow/actions/runs/52523958133) and Pages deployment [#288](https://github.com/matteojose3112-bit/opsflow/actions/runs/52523958248).
+- TypeScript 7 update PR #36 remains open for additional regression verification.
+- Manual QA, hosted multi-identity authorization, and hosted automation activation remain open. No hosted schema, worker, secrets, scheduler, or production data were changed.
+
 ## 2026-12-29 — Latest CI and deployment verification
 
 - Verified current `main` commit `ccfa4a376a583b01bbe63651290692ddfdbb4461`: CI [run #392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) passed and Pages deployment [run #283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527) succeeded.
