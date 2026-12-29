@@ -1,3 +1,10 @@
+## 2026-12-29 — Manual QA preparation and accessibility verification
+
+- Added `docs/MANUAL_QA.md` covering browser behavior, authentication, role boundaries, tenant isolation, task/exception/account workflows, local automation validation, keyboard/accessibility, and hosted-staging safety gates.
+- Recorded CI run #388 and GitHub Pages deployment #279 as successful on main commit `3c3989624dd87c310eb3990ace3147353a8676a6`.
+- Recorded the current keyboard skip link, visible focus states, semantic active navigation, and reduced-motion support.
+- Manual QA and hosted multi-identity/automation activation remain outstanding; no hosted schema, worker, secrets, scheduler, or production data were changed.
+
 ## 2026-12-28 — Accessibility and motion preferences
 
 - Added a keyboard-accessible skip link to the main workspace content.
