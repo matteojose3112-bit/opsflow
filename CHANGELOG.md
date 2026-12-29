@@ -1,3 +1,9 @@
+## 2026-12-29 — Latest CI and deployment verification
+
+- Verified current `main` commit `ccfa4a376a583b01bbe63651290692ddfdbb4461`: CI [run #392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) passed and Pages deployment [run #283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527) succeeded.
+- Added and linked `docs/MANUAL_QA.md`; manual browser/accessibility, hosted role/isolation, and staging automation checks remain outstanding.
+- No hosted schema, Edge Function, secrets, scheduler, or production data were changed.
+
 ## 2026-12-29 — Manual QA preparation and accessibility verification
 
 - Added `docs/MANUAL_QA.md` covering browser behavior, authentication, role boundaries, tenant isolation, task/exception/account workflows, local automation validation, keyboard/accessibility, and hosted-staging safety gates.
