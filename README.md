@@ -80,6 +80,10 @@ Operational history begins only after its audit migration is applied; the report
 
 Do not enter real customer, confidential, or sensitive business information. A successful sign-in and dashboard smoke test do not establish production security or full multi-user validation.
 
+## Latest repository verification — 2026-12-29
+
+Current `main` commit `ccfa4a376a583b01bbe63651290692ddfdbb4461` passed CI [run #392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) and GitHub Pages deployment [run #283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527). The [manual QA checklist](./docs/MANUAL_QA.md) is prepared but has not been executed. These repository checks do not establish hosted multi-identity authorization or automation activation.
+
 ## Local development
 
 Requirements: Node.js 22 or a compatible supported version, and npm.
