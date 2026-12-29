@@ -82,7 +82,7 @@ Do not enter real customer, confidential, or sensitive business information. A s
 
 ## Latest repository verification — 2026-12-29
 
-Current `main` commit `ccfa4a376a583b01bbe63651290692ddfdbb4461` passed CI [run #392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) and GitHub Pages deployment [run #283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527). The [manual QA checklist](./docs/MANUAL_QA.md) is prepared but has not been executed. These repository checks do not establish hosted multi-identity authorization or automation activation.
+Current `main` commit `98d3303f9252bfb98ac03082f81b69ad7e031a14` passed CI [run #397](https://github.com/matteojose3112-bit/opsflow/actions/runs/52523958133) and GitHub Pages deployment [run #288](https://github.com/matteojose3112-bit/opsflow/actions/runs/52523958248). Dependency PRs #34 and #35 were merged after their migration/worker/build checks passed; the TypeScript 7 update in PR #36 remains open for further regression verification. The [manual QA checklist](./docs/MANUAL_QA.md) is prepared but has not been executed. These repository checks do not establish hosted multi-identity authorization or automation activation.
 
 ## Local development
 
