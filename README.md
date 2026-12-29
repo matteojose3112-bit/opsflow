@@ -59,7 +59,7 @@ The following screenshots show the OpsFlow interface. Open the [screenshots fold
 
 The app is deployed at GitHub Pages and connects to the OpsFlow Supabase project. The initial workspace/security/account migrations have been applied to the hosted database. An OpsFlow workspace was created, the signed-in account was assigned the owner role, and the dashboard was smoke-tested.
 
-The repository includes the operational activity ledger, reporting interface, exception-resolution data model, internal automation rules, event outbox, trusted worker, and Automation Center. Database migrations and worker lifecycle tests run against disposable Supabase infrastructure in CI. However, the newer activity/audit and exception-resolution migrations have not been applied to hosted Supabase. The automation migrations and Edge Function worker are also not deployed there; no worker secret or scheduler is configured. These capabilities are implemented and tested in the repository, but their hosted backend functionality is not active.
+The repository includes the operational activity ledger, reporting interface, exception-resolution data model, internal automation rules, event outbox, trusted worker, and Automation Center. A dedicated [manual QA checklist](./docs/MANUAL_QA.md) records the remaining browser, accessibility, role/isolation, and hosted-staging verification; it has not yet been executed. Database migrations and worker lifecycle tests run against disposable Supabase infrastructure in CI. However, the newer activity/audit and exception-resolution migrations have not been applied to hosted Supabase. The automation migrations and Edge Function worker are also not deployed there; no worker secret or scheduler is configured. These capabilities are implemented and tested in the repository, but their hosted backend functionality is not active.
 
 ### Data and verification boundaries
 
@@ -119,6 +119,7 @@ Read [docs/shared-storage.md](./docs/shared-storage.md) before changing Supabase
 ## Business case study and technical documentation
 
 - [Reviewer guide](./docs/REVIEWER_GUIDE.md) — suggested product tour, repository map, validation commands, and hosted limitations.
+- [Manual QA checklist](./docs/MANUAL_QA.md) — browser, keyboard, role/isolation, workflow, and hosted-staging checks; prepared but not executed.
 - [Business case study](./docs/CASE_STUDY.md) — business scenario, workflows, implementation, and limitations.
 - [Shared storage and access model](./docs/shared-storage.md) — workspace data, roles, RLS, and security boundaries.
 - [System architecture](./docs/ARCHITECTURE.md) — application, data, audit, and trusted-worker boundaries.
