@@ -55,7 +55,7 @@ Implementation status and hosted-environment validation are tracked separately. 
 
 ## Maintenance review — 2026-12-29
 
-- [x] Verify the current main-branch CI run #388 and GitHub Pages deployment #279 on commit `3c3989624dd87c310eb3990ace3147353a8676a6`.
+- [x] Verify the current main-branch CI run [#392](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506491) and GitHub Pages deployment [#283](https://github.com/matteojose3112-bit/opsflow/actions/runs/52522506527) on commit `ccfa4a376a583b01bbe63651290692ddfdbb4461`.
 - [x] Record the keyboard skip link, visible focus states, semantic active navigation, and reduced-motion support in the current implementation.
 - [x] Add `docs/MANUAL_QA.md` covering the public UI, role/tenant isolation, task/exception/account workflows, local automation checks, accessibility, and hosted-staging gates.
 - [ ] Execute manual browser/accessibility checks and record actual environments and results.
