@@ -28,7 +28,7 @@ Implementation status and hosted-environment validation are tracked separately. 
 - [x] Workspace-scoped internal automation rules, private transactional outbox, trusted worker, execution history, idempotent actions, bounded retries, and stale-worker fencing.
 - [x] Automation Center for rule management and run-history inspection.
 - [x] Disposable Supabase database/security regression suite and real Edge Function worker lifecycle integration in GitHub Actions.
-- [x] Portfolio README, screenshots, business case study, architecture notes, security guide, automation design, and validation runbook.
+- [x] Portfolio README, screenshots, business case study, architecture notes, security guide, automation design, validation runbook, and manual QA checklist (execution pending).
 
 ### Hosted setup already verified
 
@@ -52,6 +52,17 @@ Implementation status and hosted-environment validation are tracked separately. 
 - [ ] Perform a documented desktop/mobile and keyboard-accessibility pass.
 
 **Safety boundary:** The audit/activity and exception-resolution migrations are not applied to hosted Supabase. The automation migrations are not applied; the Edge Function is not deployed; no worker secret or scheduler is configured. Do not use real customer or confidential data. OpsFlow remains a portfolio MVP, not a production-validated multi-tenant system.
+
+## Maintenance review — 2026-12-29
+
+- [x] Verify the current main-branch CI run #388 and GitHub Pages deployment #279 on commit `3c3989624dd87c310eb3990ace3147353a8676a6`.
+- [x] Record the keyboard skip link, visible focus states, semantic active navigation, and reduced-motion support in the current implementation.
+- [x] Add `docs/MANUAL_QA.md` covering the public UI, role/tenant isolation, task/exception/account workflows, local automation checks, accessibility, and hosted-staging gates.
+- [ ] Execute manual browser/accessibility checks and record actual environments and results.
+- [ ] Complete hosted multi-identity authorization, account CRUD, session-security, and workspace-isolation validation.
+- [ ] Keep audit/activity and exception-resolution migrations, automation migrations, worker deployment, secrets, and scheduler inactive until separately reviewed and authorized.
+
+The CI and Pages results verify repository build/test/deployment only. They do not establish hosted multi-user security or automation activation.
 
 ## Future direction
 
@@ -77,4 +88,4 @@ The current portfolio release demonstrates the core operations workflow and a ca
 
 ---
 
-Review date: 2026-12-28
+Review date: 2026-12-29
